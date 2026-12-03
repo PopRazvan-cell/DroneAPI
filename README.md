@@ -48,7 +48,7 @@ docker compose --env-file .env -f infra/docker-compose.yml --profile odm up -d
 |---|---|---|
 | API | 7100 | <http://localhost:7100/docs> |
 | tusd | 7101 | upload-uri reluabile, scrie în `data/store/_uploads` |
-| MySQL | `MYSQL_PORT` (implicit 3306) | container existent pe host; nu pornește din compose |
+| MySQL | `MYSQL_PORT` (implicit 3306) | container existent pe host; baza `Agridrone` (case-sensitive) |
 | Redis | 7103 | broker Celery |
 | NodeODM | 7104 | doar cu profilul `odm`, `platform: linux/amd64` |
 | Web (Vite) | 5173 | `agridrone-web`, origine permisă prin CORS |
@@ -182,7 +182,8 @@ Dacă `healthz` răspunde 503, verifică:
    PY
    ```
 2. `.env` are `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER` și `MYSQL_PASSWORD`
-   corecte; dacă MySQL e într-o rețea Docker privată, pune `MYSQL_HOST` la numele containerului
+   corecte; numele bazei este **`Agridrone`**, cu majusculă (MySQL pe Linux este case-sensitive).
+   Dacă MySQL e într-o rețea Docker privată, pune `MYSQL_HOST` la numele containerului
    și atașează stack-ul la acea rețea.
 3. Schema există:
    ```bash

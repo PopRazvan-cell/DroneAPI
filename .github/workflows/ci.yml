@@ -19,7 +19,7 @@ jobs:
         image: mysql:8.4
         env:
           MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: agridrone_test
+          MYSQL_DATABASE: AgridroneTest
           MYSQL_USER: agridrone
           MYSQL_PASSWORD: agridrone
         ports:
@@ -30,8 +30,8 @@ jobs:
           --health-timeout=5s
           --health-retries=30
     env:
-      TEST_DATABASE_URL: mysql+asyncmy://root:root@127.0.0.1:3306/agridrone_test
-      TEST_MIGRATION_DATABASE_URL: mysql+asyncmy://root:root@127.0.0.1:3306/agridrone_migrations
+      TEST_DATABASE_URL: mysql+asyncmy://root:root@127.0.0.1:3306/AgridroneTest
+      TEST_MIGRATION_DATABASE_URL: mysql+asyncmy://root:root@127.0.0.1:3306/AgridroneMigrations
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5

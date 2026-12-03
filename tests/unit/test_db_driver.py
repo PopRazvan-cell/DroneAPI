@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 
 def test_mysql_asyncmy_dialect() -> None:
-    engine = create_async_engine("mysql+asyncmy://user:password@127.0.0.1:1/agridrone")
+    engine = create_async_engine("mysql+asyncmy://user:password@127.0.0.1:1/Agridrone")
 
     assert engine.dialect.name == "mysql"
     assert engine.dialect.driver == "asyncmy"
