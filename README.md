@@ -20,6 +20,20 @@ make up
 uv run agridrone --help
 ```
 
+`make up` folosește `infra/docker-compose.yml` și reconstruiește imaginea. Există și un wrapper
+`docker-compose.yml` în rădăcină, deci merge și:
+
+```bash
+docker compose up -d --build
+```
+
+API-ul este la **http://localhost:7100**, nu la 8000:
+
+```bash
+curl -i http://localhost:7100/api/v1/healthz
+curl -H 'Authorization: Bearer dev-token' http://localhost:7100/api/v1/farms
+```
+
 `make up` pornește Redis, tusd, API-ul și worker-ul. MySQL este containerul existent de pe host,
 configurat prin `MYSQL_HOST`/`MYSQL_PORT` în `.env`; API-ul îl verifică prin `/healthz`.
 Toate serviciile cu healthcheck trebuie să ajungă `healthy`. NodeODM nu pornește implicit:
@@ -144,6 +158,38 @@ Seed-ul construiește organizația demo, ferma, cele 3 parcele și 3 zboruri ist
 ```bash
 curl -H 'Authorization: Bearer dev-token' http://localhost:7100/api/v1/farms
 ```
+
+## Dacă API-ul nu pornește
+
+```bash
+docker compose ps
+docker compose logs --tail=100 api
+curl -i http://localhost:7100/api/v1/healthz
+```
+
+Dacă `healthz` răspunde 503, verifică:
+
+1. MySQL-ul existent este accesibil din container:
+   ```bash
+   docker compose exec api python - <<'PY'
+   import socket
+   socket.create_connection(("192.168.31.15", 3306), timeout=3)
+   print("MySQL reachable")
+   PY
+   ```
+2. `.env` are `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER` și `MYSQL_PASSWORD`
+   corecte; dacă MySQL e într-o rețea Docker privată, pune `MYSQL_HOST` la numele containerului
+   și atașează stack-ul la acea rețea.
+3. Schema există:
+   ```bash
+   make migrate
+   make seed
+   ```
+4. Imaginea a fost reconstruită după schimbări de dependențe:
+   ```bash
+   make build
+   docker compose up -d --wait
+   ```
 
 ## Configurare
 
