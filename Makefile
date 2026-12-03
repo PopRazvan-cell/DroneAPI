@@ -9,7 +9,7 @@ COMPOSE := docker compose --env-file $(ENV_FILE) -f $(COMPOSE_FILE)
 export AGRIDRONE_UID := $(shell id -u)
 export AGRIDRONE_GID := $(shell id -g)
 
-.PHONY: help env dirs build up down logs ps test lint fmt migrate mock-data public-data openapi openapi-check gate-a0
+.PHONY: help env dirs build up down logs ps test lint fmt migrate mock-data public-data samples-data seed-fixture openapi openapi-check gate-a0
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*## "}; {printf "  %-16s %s\n", $$1, $$2}'
@@ -61,6 +61,12 @@ mock-data: ## Generate mock data (step 02, Part A)
 
 public-data: ## Download a public dataset (step 02, Part B)
 	uv run agridrone mock download --dataset $(DATASET)
+
+samples-data: ## Download free-licence sample photos/videos (step 02, Part C)
+	uv run agridrone mock samples
+
+seed-fixture: ## Build the demo seed fixture (DB insert in step 03)
+	uv run agridrone mock seed-db
 
 openapi: ## Write openapi/openapi.json
 	uv run agridrone openapi --out openapi/openapi.json

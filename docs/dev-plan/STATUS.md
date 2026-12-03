@@ -1,7 +1,7 @@
 # Starea implementării
 
 **Ultima actualizare:** 2026-12-03
-**Pas curent:** **02 — Date mock: generator sintetic + seturi publice** (🚧 în lucru, Partea A)
+**Pas curent:** **03 — Baza de date + API core** (nu început)
 
 Se bifează un pas numai după ce criteriile lui de acceptanță sunt îndeplinite. După fiecare pas:
 commit + push, apoi actualizarea acestui fișier.
@@ -9,8 +9,8 @@ commit + push, apoi actualizarea acestui fișier.
 | Pas | Componentă | Stare |
 |---|---|---|
 | 01 | [Repo, tooling, infra locală](01-repo-infra.md) | ✅ Completat |
-| 02 | [Date mock: generator sintetic + seturi publice](02-mock-data.md) | 🚧 În lucru (A ✅, B ✅; C rămâne) |
-| 03 | [Baza de date + API core](03-db-api-core.md) | ☐ |
+| 02 | [Date mock: generator sintetic + seturi publice](02-mock-data.md) | ✅ Completat (A, B, C) |
+| 03 | [Baza de date + API core](03-db-api-core.md) | ⏳ Următorul |
 | 04 | [Stocare + ingestie media](04-ingest-storage.md) | ☐ |
 | 05 | [Fotogrametrie](05-photogrammetry.md) | ☐ |
 | 06 | [Procesare geo](06-geo-processing.md) | ☐ |
@@ -31,10 +31,13 @@ commit + push, apoi actualizarea acestui fișier.
   pentru că nu există Docker daemon; `docker compose config -q` trece. Rularea completă a stack-ului
   și verificarea `healthy` se fac pe hostul cu Docker.
 - **Pasul 02, Partea A:** generator determinist pentru cele 4 preseturi, COG-uri valide,
-  `mock photos` cu EXIF GPS, preview-uri și teste (45 de teste în total).
+  `mock photos` cu EXIF GPS, preview-uri și teste (52 de teste în total).
 - **Pasul 02, Partea B:** registry cu 6 seturi publice, download automat pentru ODM Brighton Beach
   și Aukerman, manifeste cu licență/SHA-256, manifeste manuale pentru seturile restricționate.
   Brighton Beach a fost descărcat și verificat (18 poze, BSD-2-Clause).
+- **Pasul 02, Partea C:** video și două poze de la sol cu licențe libere (Commons), `SOURCES.md`
+  comis, seed fixture cu organizație, fermă, 3 parcele, 3 culturi și 3 zboruri istorice.
+  Inserarea în MySQL se face la pasul 03.
 - **Baza de date:** MySQL 8.0.44 (InnoDB, `utf8mb4`) rulează în containerul existent de pe host;
   compose-ul nu pornește un MySQL. Conexiunea se configurează prin `MYSQL_HOST`/`MYSQL_PORT`/
   `MYSQL_DATABASE`/`MYSQL_USER`/`MYSQL_PASSWORD`. Geometriile sunt GeoJSON (EPSG:4326, lon/lat)

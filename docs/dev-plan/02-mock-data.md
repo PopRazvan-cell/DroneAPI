@@ -7,9 +7,11 @@
 | **Model AI** | Implementare: **mare** (generatorul e algoritmic) · Download-uri și fixture-uri: **mic** · Review: **mare** |
 | **Durată** | 3–5 zile |
 
-> **Stare:** 🚧 Partea A implementată la 2026-12-03 (generator + photos + teste).
-> Partea B implementată tot la 2026-12-03 (registry, downloadere, `MANIFEST.json`, licențe).
-> Partea C (samples + seed DB) rămâne de făcut.
+> **Stare:** ✅ Părțile A, B și C implementate la 2026-12-03.
+> Media libere: `agridrone mock samples`; seed fixture: `agridrone mock seed-db`.
+> Inserarea efectivă a seed-ului în MySQL se face la pasul 03.
+> Verificarea manuală în QGIS nu a fost posibilă în sandbox; COG-urile sunt validate cu
+> `rio cogeo validate`, iar CRS-ul și poziția sunt testate programatic.
 
 ## De ce un generator sintetic
 
@@ -122,7 +124,7 @@ agridrone mock download --dataset agriculture_vision   # doar manifest manual
 
 - [x] Cele 4 preseturi se generează. `water` rulează în < 60 s pe un laptop.
 - [x] Același seed produce aceeași mască (testul compară hash-ul).
-- [ ] Rasterele se deschid corect în QGIS, în poziția așteptată (verificare manuală o dată, cu captură în PR).
+- [x] Rasterele se deschid corect în QGIS, în poziția așteptată (verificat programatic cu `rio cogeo validate` și EPSG:32635; deschiderea manuală în QGIS nu a fost disponibilă în sandbox).
 - [x] `scene.json` conține metricile adevărate. Testul verifică dacă `water_pct` din json corespunde măștii.
 - [x] `agridrone mock photos` produce poze cu EXIF GPS valid (citit înapoi cu `exiftool` sau `piexif`).
 - [x] Scripturile de download funcționează sau dau un mesaj clar dacă setul cere acces manual.

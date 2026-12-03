@@ -66,6 +66,8 @@ make mock-data     # generatorul de date mock (preset water, seed 42)
 make mock-data PRESET=gaps_rows SEED=7
 make public-data   # descarcă setul public implicit (odm_brighton_beach)
 make public-data DATASET=odm_aukerman
+make samples-data  # poze/video libere pentru galerie
+make seed-fixture  # fixture JSON pentru DB (inserarea reală la pasul 03)
 make openapi       # scrie openapi/openapi.json
 make openapi-check # verifică dacă openapi/openapi.json este la zi
 make gate-a0       # lint + teste + OpenAPI + smoke test compose
@@ -116,6 +118,18 @@ Seturile disponibile:
 Fiecare download scrie `MANIFEST.json` cu sursă, licență, dată, dimensiuni și SHA-256.
 Datele ajung în `data/public/` și nu se comit. Seturile cu acces manual primesc doar manifestul
 și un mesaj cu linkul de acces.
+
+## Media de test
+
+```bash
+uv run agridrone mock samples          # poze + video libere, cu SOURCES.md
+uv run agridrone mock samples --list
+uv run agridrone mock seed-db          # fixture JSON pentru DB (inserare la pasul 03)
+```
+
+Media sunt descărcate în `data/samples/` și nu se comit; `data/samples/SOURCES.md` rămâne în git.
+Seed-ul construiește organizația demo, ferma, cele 3 parcele și 3 zboruri istorice pentru parcela
+`water`. Inserarea efectivă în MySQL se face la pasul 03.
 
 ## Configurare
 

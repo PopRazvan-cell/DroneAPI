@@ -128,6 +128,63 @@ def download_command(
         typer.echo(f"  manifest: {result.manifest_path}")
 
 
+@mock_app.command("samples")
+def samples_command(
+    out: Annotated[
+        Path | None,
+        typer.Option("--out", help="Output directory; defaults to data/samples."),
+    ] = None,
+    force: Annotated[
+        bool,
+        typer.Option("--force", help="Re-download existing files."),
+    ] = False,
+    list_only: Annotated[
+        bool,
+        typer.Option("--list", help="Only list the curated samples."),
+    ] = False,
+) -> None:
+    """Download free-licence sample photos and videos for the gallery."""
+    from agridrone.mock.samples import SAMPLES, download_samples
+
+    if list_only:
+        for spec in SAMPLES.values():
+            typer.echo(f"{spec.key:26} {spec.kind:6} {spec.license:12} {spec.title}")
+        return
+
+    output = Path(out) if out is not None else Path("data/samples")
+    manifest_path, sources_path = download_samples(output, force=force)
+    typer.echo(f"Sample media downloaded to {output}")
+    typer.echo(f"  manifest: {manifest_path}")
+    typer.echo(f"  sources: {sources_path}")
+
+
+@mock_app.command("seed-db")
+def seed_db_command(
+    scenes_dir: Annotated[
+        Path,
+        typer.Option("--scenes-dir", help="Directory containing the generated scenes."),
+    ] = Path("data/synthetic"),
+    out: Annotated[
+        Path,
+        typer.Option("--out", help="Seed fixture output path."),
+    ] = Path("data/synthetic/seed.json"),
+) -> None:
+    """Build the demo seed fixture; DB insertion is done by step 03."""
+    from agridrone.mock.seed import build_seed_plan, scene_dirs, write_seed_plan
+
+    try:
+        paths = scene_dirs(scenes_dir)
+    except FileNotFoundError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(code=1) from exc
+
+    plan = build_seed_plan(paths)
+    path = write_seed_plan(plan, out)
+    typer.echo(f"Seed fixture written to {path}")
+    typer.echo(f"  parcels={len(plan['parcels'])} crops={len(plan['crops'])} flights={len(plan['flights'])}")
+    typer.echo("  DB insertion is implemented in step 03 (`agridrone db seed`).")
+
+
 @mock_app.command("photos")
 def photos_command(
     scene: Annotated[

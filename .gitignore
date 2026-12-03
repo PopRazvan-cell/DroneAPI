@@ -31,6 +31,7 @@ data/public/*
 !data/public/.gitkeep
 data/samples/*
 !data/samples/.gitkeep
+!data/samples/SOURCES.md
 data/work/*
 !data/work/.gitkeep
 *.tif
