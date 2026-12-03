@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from agridrone.core.config import Settings
+from agridrone.core.errors import ConfigurationError
 
 
 def test_defaults() -> None:
@@ -17,7 +18,7 @@ def test_defaults() -> None:
     assert settings.is_prod is False
     assert settings.storage_dir == Path("./data/store")
     assert settings.data_dir == Path("./data")
-    assert settings.database_url.startswith("mysql+asyncmy://")
+    assert settings.database_url is None
     assert settings.cors_origins == ["http://localhost:5173"]
     assert settings.photogrammetry_mode == "mock"
     assert settings.log_level == "INFO"
@@ -42,6 +43,29 @@ def test_cors_origins_accept_comma_separated_values(monkeypatch: pytest.MonkeyPa
     settings = Settings(_env_file=None)
 
     assert settings.cors_origins == ["http://localhost:5173", "https://example.test"]
+
+
+def test_mysql_url_is_built_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MYSQL_HOST", "db.example.test")
+    monkeypatch.setenv("MYSQL_PORT", "3307")
+    monkeypatch.setenv("MYSQL_DATABASE", "Agridrone")
+    monkeypatch.setenv("MYSQL_USER", "agridrone")
+    monkeypatch.setenv("MYSQL_PASSWORD", "secret")
+
+    settings = Settings(_env_file=None)
+
+    assert (
+        settings.sqlalchemy_database_url == "mysql+asyncmy://agridrone:secret@db.example.test:3307/Agridrone"
+    )
+
+
+def test_missing_mysql_config_is_reported(monkeypatch: pytest.MonkeyPatch) -> None:
+    for key in ("MYSQL_HOST", "MYSQL_PORT", "MYSQL_DATABASE", "MYSQL_USER", "MYSQL_PASSWORD"):
+        monkeypatch.delenv(key, raising=False)
+    settings = Settings(_env_file=None)
+
+    with pytest.raises(ConfigurationError, match="Missing MySQL configuration"):
+        _ = settings.sqlalchemy_database_url
 
 
 def test_ensure_dirs_creates_storage_and_uploads(settings: Settings) -> None:

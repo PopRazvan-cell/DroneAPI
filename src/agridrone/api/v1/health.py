@@ -36,7 +36,7 @@ class HealthResponse(BaseModel):
 
 
 async def _check_db(settings: Settings) -> CheckStatus:
-    engine = create_async_engine(settings.database_url, pool_pre_ping=True)
+    engine = create_async_engine(settings.sqlalchemy_database_url, pool_pre_ping=True)
     try:
         async with asyncio.timeout(_CHECK_TIMEOUT_SECONDS):
             async with engine.connect() as connection:

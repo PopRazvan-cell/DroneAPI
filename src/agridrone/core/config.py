@@ -5,9 +5,12 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
+from urllib.parse import quote
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+from agridrone.core.errors import ConfigurationError
 
 
 class Settings(BaseSettings):
@@ -41,7 +44,15 @@ class Settings(BaseSettings):
     tus_url: str = "http://localhost:8080/files/"
     cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=lambda: ["http://localhost:5173"])
 
-    database_url: str = "mysql+asyncmy://agridrone:agridrone@localhost:3306/Agridrone"
+    mysql_host: str | None = Field(default=None, validation_alias="MYSQL_HOST")
+    mysql_port: int | None = Field(default=None, validation_alias="MYSQL_PORT")
+    mysql_database: str | None = Field(default=None, validation_alias="MYSQL_DATABASE")
+    mysql_user: str | None = Field(default=None, validation_alias="MYSQL_USER")
+    mysql_password: SecretStr | None = Field(default=None, validation_alias="MYSQL_PASSWORD")
+
+    # Optional escape hatch for tests and one-off tools. Normal deployments build
+    # the URL from the MYSQL_* values in .env.
+    database_url: str | None = None
     redis_url: str = "redis://localhost:6379/0"
 
     @field_validator("cors_origins", mode="before")
@@ -51,6 +62,39 @@ class Settings(BaseSettings):
         if isinstance(value, str):
             return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value
+
+    @property
+    def sqlalchemy_database_url(self) -> str:
+        """Build the MySQL URL from ``.env`` values, never from hardcoded defaults."""
+        if self.database_url:
+            return self.database_url
+        missing = [
+            name
+            for name, value in (
+                ("MYSQL_HOST", self.mysql_host),
+                ("MYSQL_PORT", self.mysql_port),
+                ("MYSQL_DATABASE", self.mysql_database),
+                ("MYSQL_USER", self.mysql_user),
+                ("MYSQL_PASSWORD", self.mysql_password),
+            )
+            if value in (None, "")
+        ]
+        if missing:
+            names = ", ".join(missing)
+            raise ConfigurationError(
+                f"Missing MySQL configuration in .env: {names}. "
+                "Copy .env.example to .env and fill the MySQL values."
+            )
+        assert self.mysql_host is not None
+        assert self.mysql_port is not None
+        assert self.mysql_database is not None
+        assert self.mysql_user is not None
+        assert self.mysql_password is not None
+        return (
+            "mysql+asyncmy://"
+            f"{quote(self.mysql_user, safe='')}:{quote(self.mysql_password.get_secret_value(), safe='')}"
+            f"@{self.mysql_host}:{self.mysql_port}/{quote(self.mysql_database, safe='')}"
+        )
 
     @property
     def is_dev(self) -> bool:

@@ -15,7 +15,11 @@ x-app-environment: &app-environment
   AGRIDRONE_PHOTOGRAMMETRY_MODE: ${AGRIDRONE_PHOTOGRAMMETRY_MODE:-mock}
   AGRIDRONE_NODEODM_URL: http://nodeodm:3000
   AGRIDRONE_TUS_URL: ${AGRIDRONE_TUS_URL:-http://localhost:7101/files/}
-  AGRIDRONE_DATABASE_URL: mysql+asyncmy://${MYSQL_USER:-agridrone}:${MYSQL_PASSWORD:-agridrone}@${MYSQL_HOST:-host.docker.internal}:${MYSQL_PORT:-3306}/${MYSQL_DATABASE:-Agridrone}
+  MYSQL_HOST: ${MYSQL_HOST:?MYSQL_HOST is required in .env}
+  MYSQL_PORT: ${MYSQL_PORT:?MYSQL_PORT is required in .env}
+  MYSQL_DATABASE: ${MYSQL_DATABASE:?MYSQL_DATABASE is required in .env}
+  MYSQL_USER: ${MYSQL_USER:?MYSQL_USER is required in .env}
+  MYSQL_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD is required in .env}
   AGRIDRONE_REDIS_URL: redis://redis:6379/0
 
 x-app: &app

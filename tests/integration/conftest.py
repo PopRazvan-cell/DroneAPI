@@ -37,7 +37,7 @@ def _explicit_test_url() -> str | None:
 
 
 def _base_url() -> str:
-    return _explicit_test_url() or Settings().database_url
+    return _explicit_test_url() or Settings().sqlalchemy_database_url
 
 
 def _with_database(url: str, name: str) -> str:
@@ -171,7 +171,7 @@ def test_database() -> Iterator[TestDatabase]:
         asyncio.run(_create_database(base, name))
         owns_database = True
     else:
-        database_url = Settings().database_url
+        database_url = Settings().sqlalchemy_database_url
         name = make_url(database_url).database or "Agridrone"
         owns_database = False
 

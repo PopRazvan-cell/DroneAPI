@@ -176,8 +176,8 @@ Dacă `healthz` răspunde 503, verifică:
 1. MySQL-ul existent este accesibil din container:
    ```bash
    docker compose exec api python - <<'PY'
-   import socket
-   socket.create_connection(("192.168.31.15", 3306), timeout=3)
+   import os, socket
+   socket.create_connection((os.environ["MYSQL_HOST"], int(os.environ["MYSQL_PORT"])), timeout=3)
    print("MySQL reachable")
    PY
    ```
@@ -203,7 +203,7 @@ Lista completă este în `.env.example`. `.env` nu se comite niciodată.
 
 - `AGRIDRONE_ENV=dev|prod` — în `prod` logurile sunt JSON; în `dev`, text.
 - `AGRIDRONE_STORAGE_DIR` — rădăcina fișierelor aplicației (implicit `./data/store`).
-- `AGRIDRONE_DATABASE_URL` — SQLAlchemy async URL pentru MySQL (`mysql+asyncmy://...`); în Docker se construiește din `MYSQL_HOST`/`MYSQL_PORT`/`MYSQL_DATABASE`/`MYSQL_USER`/`MYSQL_PASSWORD`.
+- `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD` — sursa unică pentru conexiunea MySQL; URL-ul SQLAlchemy este construit din ele. Nu există host/port/bază hardcodate în cod.
 - `AGRIDRONE_REDIS_URL` — în Docker hostul este `redis`.
 - `AGRIDRONE_CORS_ORIGINS` — listă separată prin virgule.
 - Geometriile sunt stocate ca GeoJSON (EPSG:4326, lon/lat) în coloane `JSON`, cu coloane `bbox_*` pentru indexare; calculele metrice se fac în UTM, în Python.

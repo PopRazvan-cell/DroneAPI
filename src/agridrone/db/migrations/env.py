@@ -14,7 +14,7 @@ from agridrone.db import models as _models  # noqa: F401
 from agridrone.db.base import Base
 
 config = context.config
-database_url = config.get_main_option("sqlalchemy.url") or get_settings().database_url
+database_url = config.get_main_option("sqlalchemy.url") or get_settings().sqlalchemy_database_url
 config.set_main_option("sqlalchemy.url", database_url)
 
 target_metadata = Base.metadata
