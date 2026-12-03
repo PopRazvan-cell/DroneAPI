@@ -6,7 +6,8 @@ import secrets
 from collections.abc import AsyncIterator
 from typing import Annotated, cast
 
-from fastapi import Depends, Header, Request
+from fastapi import Depends, Request, Security
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -14,6 +15,12 @@ from agridrone.core.config import Settings
 from agridrone.core.constants import DEV_USER_EMAIL
 from agridrone.core.errors import UnauthorizedError
 from agridrone.db.models import AppUser
+
+bearer_scheme = HTTPBearer(
+    scheme_name="DevToken",
+    auto_error=False,
+    description="Static dev token; set via AGRIDRONE_DEV_TOKEN. Accepted only in AGRIDRONE_ENV=dev.",
+)
 
 
 def get_app_settings(request: Request) -> Settings:
@@ -39,13 +46,16 @@ DbDep = Annotated[AsyncSession, Depends(get_db)]
 async def get_current_user(
     settings: SettingsDep,
     db: DbDep,
-    authorization: Annotated[str | None, Header()] = None,
+    credentials: Annotated[
+        HTTPAuthorizationCredentials | None,
+        Security(bearer_scheme),
+    ] = None,
 ) -> AppUser:
     """Accept the static dev token only in the dev environment."""
-    if not authorization:
+    if credentials is None:
         raise UnauthorizedError("Missing bearer token", headers={"WWW-Authenticate": "Bearer"})
-    scheme, _, token = authorization.partition(" ")
-    if scheme.lower() != "bearer" or not token:
+    token = credentials.credentials
+    if credentials.scheme.lower() != "bearer" or not token:
         raise UnauthorizedError("Invalid authorization header", headers={"WWW-Authenticate": "Bearer"})
     if not settings.is_dev:
         raise UnauthorizedError(

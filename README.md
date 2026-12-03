@@ -150,6 +150,10 @@ Seed-ul construiește organizația demo, ferma, cele 3 parcele și 3 zboruri ist
 
 - Swagger UI: <http://localhost:7100/docs>; OpenAPI: `openapi/openapi.json`.
 - Autentificare dev: `Authorization: Bearer dev-token` (acceptat doar când `AGRIDRONE_ENV=dev`).
+  În Swagger, apasă **Authorize** și introdu `dev-token` (fără prefixul `Bearer`).
+- Codul auth-ului: `src/agridrone/api/deps.py`; tokenul se configurează cu
+  `AGRIDRONE_DEV_TOKEN`, iar userul dev este creat de `agridrone db seed`.
+- Nu există încă login real; OIDC/user-parolă vine la pasul 16.
 - Endpoint-uri core: `/api/v1/farms`, `/api/v1/parcels`, `/api/v1/parcels/{id}/crops`,
   `/api/v1/flights`, `/api/v1/parcels/import`.
 - `GET /api/v1/meta/classes` și `GET /api/v1/healthz` sunt publice.

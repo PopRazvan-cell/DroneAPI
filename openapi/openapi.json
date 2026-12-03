@@ -845,6 +845,13 @@
         "title": "ValidationError",
         "type": "object"
       }
+    },
+    "securitySchemes": {
+      "DevToken": {
+        "description": "Static dev token; set via AGRIDRONE_DEV_TOKEN. Accepted only in AGRIDRONE_ENV=dev.",
+        "scheme": "bearer",
+        "type": "http"
+      }
     }
   },
   "info": {
@@ -880,22 +887,6 @@
               "title": "Offset",
               "type": "integer"
             }
-          },
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
           }
         ],
         "responses": {
@@ -920,6 +911,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
         "summary": "List Farms",
         "tags": [
           "farms"
@@ -927,24 +923,6 @@
       },
       "post": {
         "operationId": "create_farm_api_v1_farms_post",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          }
-        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -977,6 +955,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
         "summary": "Create Farm",
         "tags": [
           "farms"
@@ -996,22 +979,6 @@
               "title": "Farm Id",
               "type": "string"
             }
-          },
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
           }
         ],
         "responses": {
@@ -1029,6 +996,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
         "summary": "Delete Farm",
         "tags": [
           "farms"
@@ -1045,22 +1017,6 @@
               "format": "uuid",
               "title": "Farm Id",
               "type": "string"
-            }
-          },
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
             }
           }
         ],
@@ -1086,6 +1042,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
         "summary": "Get Farm",
         "tags": [
           "farms"
@@ -1102,22 +1063,6 @@
               "format": "uuid",
               "title": "Farm Id",
               "type": "string"
-            }
-          },
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
             }
           }
         ],
@@ -1153,6 +1098,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
         "summary": "Update Farm",
         "tags": [
           "farms"
@@ -1252,22 +1202,6 @@
               "title": "Offset",
               "type": "integer"
             }
-          },
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
           }
         ],
         "responses": {
@@ -1292,6 +1226,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
         "summary": "List Flights",
         "tags": [
           "flights"
@@ -1299,24 +1238,6 @@
       },
       "post": {
         "operationId": "create_flight_api_v1_flights_post",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          }
-        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -1349,6 +1270,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
         "summary": "Create Flight",
         "tags": [
           "flights"
@@ -1367,22 +1293,6 @@
               "format": "uuid",
               "title": "Flight Id",
               "type": "string"
-            }
-          },
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
             }
           }
         ],
@@ -1408,6 +1318,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
         "summary": "Get Flight",
         "tags": [
           "flights"
@@ -1530,22 +1445,6 @@
               "title": "Offset",
               "type": "integer"
             }
-          },
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
           }
         ],
         "responses": {
@@ -1570,6 +1469,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
         "summary": "List Parcels",
         "tags": [
           "parcels"
@@ -1577,24 +1481,6 @@
       },
       "post": {
         "operationId": "create_parcel_api_v1_parcels_post",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          }
-        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -1627,6 +1513,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
         "summary": "Create Parcel",
         "tags": [
           "parcels"
@@ -1636,24 +1527,6 @@
     "/api/v1/parcels/import": {
       "post": {
         "operationId": "import_parcels_api_v1_parcels_import_post",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          }
-        ],
         "requestBody": {
           "content": {
             "multipart/form-data": {
@@ -1686,6 +1559,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
         "summary": "Import Parcels",
         "tags": [
           "parcels"
@@ -1705,22 +1583,6 @@
               "title": "Parcel Id",
               "type": "string"
             }
-          },
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
           }
         ],
         "responses": {
@@ -1738,6 +1600,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
         "summary": "Delete Parcel",
         "tags": [
           "parcels"
@@ -1754,22 +1621,6 @@
               "format": "uuid",
               "title": "Parcel Id",
               "type": "string"
-            }
-          },
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
             }
           }
         ],
@@ -1795,6 +1646,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
         "summary": "Get Parcel",
         "tags": [
           "parcels"
@@ -1811,22 +1667,6 @@
               "format": "uuid",
               "title": "Parcel Id",
               "type": "string"
-            }
-          },
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
             }
           }
         ],
@@ -1862,6 +1702,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
         "summary": "Update Parcel",
         "tags": [
           "parcels"
@@ -1880,22 +1725,6 @@
               "format": "uuid",
               "title": "Parcel Id",
               "type": "string"
-            }
-          },
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
             }
           }
         ],
@@ -1925,6 +1754,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
         "summary": "List Crops",
         "tags": [
           "parcels"
@@ -1941,22 +1775,6 @@
               "format": "uuid",
               "title": "Parcel Id",
               "type": "string"
-            }
-          },
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
             }
           }
         ],
@@ -1992,6 +1810,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
         "summary": "Create Crop",
         "tags": [
           "parcels"
