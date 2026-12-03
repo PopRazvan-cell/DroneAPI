@@ -62,7 +62,8 @@ make test          # pytest
 make lint          # ruff check + ruff format --check + mypy strict
 make fmt           # ruff format + ruff check --fix
 make migrate       # alembic upgrade head
-make mock-data     # generatorul de date mock (placeholder până la pasul 02)
+make mock-data     # generatorul de date mock (preset water, seed 42)
+make mock-data PRESET=gaps_rows SEED=7
 make openapi       # scrie openapi/openapi.json
 make openapi-check # verifică dacă openapi/openapi.json este la zi
 make gate-a0       # lint + teste + OpenAPI + smoke test compose
@@ -71,10 +72,27 @@ make gate-a0       # lint + teste + OpenAPI + smoke test compose
 Testele și lint-ul se pot rula și direct:
 
 ```bash
+uv sync --group geo --group cv
 uv run pytest
 uv run ruff check
 uv run mypy
 ```
+
+## Date sintetice
+
+```bash
+# scenă completă: orthophoto COG, DSM, mască adevărată, parcelă, scene.json, preview
+uv run --group geo --group cv agridrone mock generate --preset water --seed 42 \
+  --out data/synthetic/water_s42
+
+# poze individuale cu EXIF GPS, tăiate din ortomozaic
+uv run --group geo --group cv agridrone mock photos \
+  --scene data/synthetic/water_s42 --altitude 80 --max-photos 3 \
+  --out data/synthetic/water_s42/photos
+```
+
+Preseturi: `water`, `gaps_rows`, `gaps_dense`, `tiny`. Pentru teste rapide se folosește `tiny`
+(512 × 512 px). Fișierele generate stau în `data/` și nu se comit.
 
 ## Configurare
 

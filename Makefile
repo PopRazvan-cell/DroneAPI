@@ -38,7 +38,7 @@ ps: env ## Show service status
 	$(COMPOSE) ps
 
 test: ## Run the test suite
-	uv run pytest
+	uv run --group geo --group cv pytest
 
 lint: ## Run ruff and mypy
 	uv run ruff check .
@@ -52,8 +52,11 @@ fmt: ## Format and auto-fix code
 migrate: ## Apply database migrations
 	uv run alembic upgrade head
 
-mock-data: ## Generate mock data (implemented in step 02)
-	@echo "Mock data generation is not implemented yet; see docs/dev-plan/02-mock-data.md."
+PRESET ?= water
+SEED ?= 42
+
+mock-data: ## Generate mock data (step 02, Part A)
+	uv run --group geo --group cv agridrone mock generate --preset $(PRESET) --seed $(SEED) --overwrite
 
 openapi: ## Write openapi/openapi.json
 	uv run agridrone openapi --out openapi/openapi.json

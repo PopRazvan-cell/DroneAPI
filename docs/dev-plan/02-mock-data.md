@@ -7,6 +7,9 @@
 | **Model AI** | Implementare: **mare** (generatorul e algoritmic) · Download-uri și fixture-uri: **mic** · Review: **mare** |
 | **Durată** | 3–5 zile |
 
+> **Stare:** 🚧 Partea A implementată la 2026-12-03 (generator + photos + teste).
+> Părțile B (seturi publice) și C (samples + seed DB) rămân de făcut.
+
 ## De ce un generator sintetic
 
 Pozele găsite pe internet nu au măști. Generatorul produce simultan:
@@ -110,11 +113,11 @@ Scripturile de download descarcă în `data/public/<nume>/` și scriu un `MANIFE
 
 ## Criterii de acceptanță
 
-- [ ] Cele 4 preseturi se generează. `water` rulează în < 60 s pe un laptop.
-- [ ] Același seed produce aceeași mască (testul compară hash-ul).
+- [x] Cele 4 preseturi se generează. `water` rulează în < 60 s pe un laptop.
+- [x] Același seed produce aceeași mască (testul compară hash-ul).
 - [ ] Rasterele se deschid corect în QGIS, în poziția așteptată (verificare manuală o dată, cu captură în PR).
-- [ ] `scene.json` conține metricile adevărate. Testul verifică dacă `water_pct` din json corespunde măștii.
-- [ ] `agridrone mock photos` produce poze cu EXIF GPS valid (citit înapoi cu `exiftool` sau `piexif`).
+- [x] `scene.json` conține metricile adevărate. Testul verifică dacă `water_pct` din json corespunde măștii.
+- [x] `agridrone mock photos` produce poze cu EXIF GPS valid (citit înapoi cu `exiftool` sau `piexif`).
 - [ ] Scripturile de download funcționează sau dau un mesaj clar dacă setul cere acces manual.
 
 ## Prompt de start (generator)

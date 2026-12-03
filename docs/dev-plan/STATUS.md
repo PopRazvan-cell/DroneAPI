@@ -1,7 +1,7 @@
 # Starea implementării
 
-**Ultima actualizare:** 2026-11-25
-**Pas curent:** **02 — Date mock: generator sintetic + seturi publice** (nu început)
+**Ultima actualizare:** 2026-12-03
+**Pas curent:** **02 — Date mock: generator sintetic + seturi publice** (🚧 în lucru, Partea A)
 
 Se bifează un pas numai după ce criteriile lui de acceptanță sunt îndeplinite. După fiecare pas:
 commit + push, apoi actualizarea acestui fișier.
@@ -9,7 +9,7 @@ commit + push, apoi actualizarea acestui fișier.
 | Pas | Componentă | Stare |
 |---|---|---|
 | 01 | [Repo, tooling, infra locală](01-repo-infra.md) | ✅ Completat |
-| 02 | [Date mock: generator sintetic + seturi publice](02-mock-data.md) | ⏳ Următorul |
+| 02 | [Date mock: generator sintetic + seturi publice](02-mock-data.md) | 🚧 În lucru (Partea A ✅; B/C rămân) |
 | 03 | [Baza de date + API core](03-db-api-core.md) | ☐ |
 | 04 | [Stocare + ingestie media](04-ingest-storage.md) | ☐ |
 | 05 | [Fotogrametrie](05-photogrammetry.md) | ☐ |
@@ -30,6 +30,8 @@ commit + push, apoi actualizarea acestui fișier.
 - **Pasul 01** este complet la nivel de cod și configurație. În sandbox, `make up` nu a putut rula
   pentru că nu există Docker daemon; `docker compose config -q` trece. Rularea completă a stack-ului
   și verificarea `healthy` se fac pe hostul cu Docker.
+- **Pasul 02, Partea A:** generator determinist pentru cele 4 preseturi, COG-uri valide,
+  `mock photos` cu EXIF GPS, preview-uri și teste (39 de teste în total). Părțile B și C rămân.
 - **Baza de date:** MySQL 8.0.44 (InnoDB, `utf8mb4`) rulează în containerul existent de pe host;
   compose-ul nu pornește un MySQL. Conexiunea se configurează prin `MYSQL_HOST`/`MYSQL_PORT`/
   `MYSQL_DATABASE`/`MYSQL_USER`/`MYSQL_PASSWORD`. Geometriile sunt GeoJSON (EPSG:4326, lon/lat)

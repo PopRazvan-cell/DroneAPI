@@ -22,17 +22,17 @@ jobs:
           python-version: "3.12"
           enable-cache: true
       - name: Install dependencies
-        run: uv sync --frozen
+        run: uv sync --frozen --group geo --group cv
       - name: Ruff
-        run: uv run ruff check .
+        run: uv run --no-sync ruff check .
       - name: Ruff format
-        run: uv run ruff format --check .
+        run: uv run --no-sync ruff format --check .
       - name: Mypy
-        run: uv run mypy
+        run: uv run --no-sync mypy
       - name: Pytest
-        run: uv run pytest
+        run: uv run --no-sync pytest
       - name: OpenAPI contract
-        run: uv run agridrone openapi --check
+        run: uv run --no-sync agridrone openapi --check
 
   image:
     name: Build and push linux/amd64 image
