@@ -14,6 +14,24 @@ jobs:
   quality:
     name: Lint, types, tests, OpenAPI
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: agridrone_test
+          MYSQL_USER: agridrone
+          MYSQL_PASSWORD: agridrone
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    env:
+      TEST_DATABASE_URL: mysql+asyncmy://root:root@127.0.0.1:3306/agridrone_test
+      TEST_MIGRATION_DATABASE_URL: mysql+asyncmy://root:root@127.0.0.1:3306/agridrone_migrations
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5

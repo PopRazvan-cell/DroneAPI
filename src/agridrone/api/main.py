@@ -13,6 +13,7 @@ from agridrone.api.errors import register_exception_handlers
 from agridrone.api.v1.router import api_router
 from agridrone.core.config import Settings, get_settings
 from agridrone.core.logging import configure_logging
+from agridrone.db.session import create_engine, create_sessionmaker
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -27,7 +28,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         configure_logging(resolved)
         resolved.ensure_dirs()
-        yield
+        engine = create_engine(resolved)
+        app.state.engine = engine
+        app.state.sessionmaker = create_sessionmaker(engine)
+        try:
+            yield
+        finally:
+            await engine.dispose()
 
     app = FastAPI(
         title="AgriDrone API",

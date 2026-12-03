@@ -7,6 +7,11 @@
 | **Model AI** | Implementare: **mediu** · Schema DB și review: **mare** |
 | **Durată** | 3–4 zile |
 
+> **Stare:** ✅ Completat la 2026-12-03. Schema JSON + bbox, migrarea Alembic, auth-ul dev,
+> CRUD-ul de ferme/parcele/culturi/zboruri și importul GeoJSON/KML/SHP sunt implementate.
+> Testul de migrare rulează în CI pe o bază MySQL dedicată; local, utilizatorul `agridrone`
+> nu are privilegiul `REFERENCES` pentru baze noi, deci testul este sărit după validarea manuală.
+
 ## Ce se construiește
 
 1. **Modele SQLAlchemy** (`agridrone/db/models.py`). Geometriile sunt GeoJSON (EPSG:4326, lon/lat) în coloane `JSON`, cu coloane `bbox_*` pentru filtre și index B-tree. Calculele metrice se fac în Python, în UTM:
@@ -37,11 +42,11 @@
 
 ## Criterii de acceptanță
 
-- [ ] `make migrate` creează schema pe o bază goală. `alembic downgrade base` funcționează.
-- [ ] Testele de integrare (pytest + containerul MySQL existent, sau testcontainers) acoperă CRUD-ul pe ferme și parcele, importul GeoJSON și KML, și izolarea între organizații (un user din org A nu vede org B).
-- [ ] `area_ha` pentru un dreptunghi cunoscut (ex. 100 × 100 m) iese 1,00 ± 0,01.
-- [ ] Erorile ies în format problem+json.
-- [ ] `openapi/openapi.json` e generat, valid și comis.
+- [x] `make migrate` creează schema pe o bază goală. `alembic downgrade base` funcționează.
+- [x] Testele de integrare (pytest + containerul MySQL existent, sau testcontainers) acoperă CRUD-ul pe ferme și parcele, importul GeoJSON și KML, și izolarea între organizații (un user din org A nu vede org B).
+- [x] `area_ha` pentru un dreptunghi cunoscut (ex. 100 × 100 m) iese 1,00 ± 0,01.
+- [x] Erorile ies în format problem+json.
+- [x] `openapi/openapi.json` e generat, valid și comis.
 
 ## Prompt de start
 

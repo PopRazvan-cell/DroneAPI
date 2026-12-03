@@ -9,7 +9,7 @@ COMPOSE := docker compose --env-file $(ENV_FILE) -f $(COMPOSE_FILE)
 export AGRIDRONE_UID := $(shell id -u)
 export AGRIDRONE_GID := $(shell id -g)
 
-.PHONY: help env dirs build up down logs ps test lint fmt migrate mock-data public-data samples-data seed-fixture openapi openapi-check gate-a0
+.PHONY: help env dirs build up down logs ps test lint fmt migrate seed mock-data public-data samples-data seed-fixture openapi openapi-check gate-a0
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*## "}; {printf "  %-16s %s\n", $$1, $$2}'
@@ -51,6 +51,9 @@ fmt: ## Format and auto-fix code
 
 migrate: ## Apply database migrations
 	uv run alembic upgrade head
+
+seed: ## Seed the demo organization, farm, parcels and flights
+	uv run agridrone db seed
 
 PRESET ?= water
 SEED ?= 42

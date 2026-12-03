@@ -8,6 +8,7 @@ from typing import Annotated
 
 import typer
 
+from agridrone.db.cli import db_app
 from agridrone.mock.cli import mock_app
 
 DEFAULT_OPENAPI_PATH = Path("openapi/openapi.json")
@@ -21,7 +22,6 @@ app = typer.Typer(
 
 analyze_app = typer.Typer(help="Run water/gaps analyses (steps 07–08).", no_args_is_help=True)
 mission_app = typer.Typer(help="Plan and export missions (step 14).", no_args_is_help=True)
-db_app = typer.Typer(help="Database migrations and seed data (step 03).", no_args_is_help=True)
 
 app.add_typer(mock_app, name="mock")
 app.add_typer(analyze_app, name="analyze")

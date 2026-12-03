@@ -1,7 +1,7 @@
 # Starea implementării
 
 **Ultima actualizare:** 2026-12-03
-**Pas curent:** **03 — Baza de date + API core** (nu început)
+**Pas curent:** **04 — Stocare + ingestie media** (nu început)
 
 Se bifează un pas numai după ce criteriile lui de acceptanță sunt îndeplinite. După fiecare pas:
 commit + push, apoi actualizarea acestui fișier.
@@ -10,8 +10,8 @@ commit + push, apoi actualizarea acestui fișier.
 |---|---|---|
 | 01 | [Repo, tooling, infra locală](01-repo-infra.md) | ✅ Completat |
 | 02 | [Date mock: generator sintetic + seturi publice](02-mock-data.md) | ✅ Completat (A, B, C) |
-| 03 | [Baza de date + API core](03-db-api-core.md) | ⏳ Următorul |
-| 04 | [Stocare + ingestie media](04-ingest-storage.md) | ☐ |
+| 03 | [Baza de date + API core](03-db-api-core.md) | ✅ Completat |
+| 04 | [Stocare + ingestie media](04-ingest-storage.md) | ⏳ Următorul |
 | 05 | [Fotogrametrie](05-photogrammetry.md) | ☐ |
 | 06 | [Procesare geo](06-geo-processing.md) | ☐ |
 | 07 | [CV A: detecție apă](07-cv-water-baseline.md) | ☐ |
@@ -38,6 +38,9 @@ commit + push, apoi actualizarea acestui fișier.
 - **Pasul 02, Partea C:** video și două poze de la sol cu licențe libere (Commons), `SOURCES.md`
   comis, seed fixture cu organizație, fermă, 3 parcele, 3 culturi și 3 zboruri istorice.
   Inserarea în MySQL se face la pasul 03.
+- **Pasul 03:** schemă SQLAlchemy + migrare Alembic, JSON geometry + bbox, auth dev, CRUD
+  ferme/parcele/culturi/zboruri, import GeoJSON/KML/SHP, seed DB. 75 de teste trec; testul de
+  migrare este sărit local (lipsă `REFERENCES` pentru baze noi) și rulează în CI pe o bază dedicată.
 - **Baza de date:** MySQL 8.0.44 (InnoDB, `utf8mb4`) rulează în containerul existent de pe host;
   compose-ul nu pornește un MySQL. Conexiunea se configurează prin `MYSQL_HOST`/`MYSQL_PORT`/
   `MYSQL_DATABASE`/`MYSQL_USER`/`MYSQL_PASSWORD`. Geometriile sunt GeoJSON (EPSG:4326, lon/lat)
