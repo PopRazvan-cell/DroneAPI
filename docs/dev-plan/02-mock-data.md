@@ -8,7 +8,8 @@
 | **Durată** | 3–5 zile |
 
 > **Stare:** 🚧 Partea A implementată la 2026-12-03 (generator + photos + teste).
-> Părțile B (seturi publice) și C (samples + seed DB) rămân de făcut.
+> Partea B implementată tot la 2026-12-03 (registry, downloadere, `MANIFEST.json`, licențe).
+> Partea C (samples + seed DB) rămâne de făcut.
 
 ## De ce un generator sintetic
 
@@ -95,6 +96,12 @@ agridrone mock photos --scene data/synthetic/water_s42 --altitude 80 --overlap 0
 
 Scripturile de download descarcă în `data/public/<nume>/` și scriu un `MANIFEST.json` (sursă, licență, data descărcării, sha256).
 
+```bash
+agridrone mock datasets
+agridrone mock download --dataset odm_brighton_beach
+agridrone mock download --dataset agriculture_vision   # doar manifest manual
+```
+
 | Set | Ce conține | La ce ne folosește | De verificat |
 |---|---|---|---|
 | **OpenDroneMap sample datasets** (repo-urile `OpenDroneMap/odm_data_*` pe GitHub, ex. `odm_data_aukerman`; catalog pe odmdata.com) | Poze reale de dronă cu EXIF GPS | Test real al ingestiei și al fotogrametriei (pasul 05) | Licența fiecărui set |
@@ -118,7 +125,7 @@ Scripturile de download descarcă în `data/public/<nume>/` și scriu un `MANIFE
 - [ ] Rasterele se deschid corect în QGIS, în poziția așteptată (verificare manuală o dată, cu captură în PR).
 - [x] `scene.json` conține metricile adevărate. Testul verifică dacă `water_pct` din json corespunde măștii.
 - [x] `agridrone mock photos` produce poze cu EXIF GPS valid (citit înapoi cu `exiftool` sau `piexif`).
-- [ ] Scripturile de download funcționează sau dau un mesaj clar dacă setul cere acces manual.
+- [x] Scripturile de download funcționează sau dau un mesaj clar dacă setul cere acces manual.
 
 ## Prompt de start (generator)
 

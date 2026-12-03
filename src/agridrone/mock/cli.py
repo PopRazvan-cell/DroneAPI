@@ -71,6 +71,63 @@ def generate_command(
     )
 
 
+@mock_app.command("datasets")
+def datasets_command() -> None:
+    """List the public datasets known by the downloader."""
+    from agridrone.mock.public.datasets import list_datasets
+
+    for spec in list_datasets():
+        size = f"{spec.approx_size_mb:.0f} MB" if spec.approx_size_mb is not None else "? MB"
+        typer.echo(f"{spec.key:24} {spec.access:10} {size:>10}  {spec.license}")
+
+
+@mock_app.command("download")
+def download_command(
+    dataset: Annotated[
+        str,
+        typer.Option("--dataset", "-d", help="Dataset key from `agridrone mock datasets`."),
+    ],
+    out: Annotated[
+        Path | None,
+        typer.Option("--out", help="Output directory; defaults to data/public/<dataset>."),
+    ] = None,
+    force: Annotated[
+        bool,
+        typer.Option("--force", help="Replace an existing automatic dataset directory."),
+    ] = False,
+) -> None:
+    """Download a public dataset or write a manual-access manifest."""
+    from agridrone.mock.public.datasets import get_dataset
+    from agridrone.mock.public.download import download_dataset
+
+    try:
+        spec = get_dataset(dataset)
+    except KeyError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+
+    output = Path(out) if out is not None else Path("data/public") / dataset
+    try:
+        result = download_dataset(spec, output, force=force)
+    except FileExistsError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(code=1) from exc
+    except Exception as exc:
+        typer.echo(f"Download failed: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    if result.downloaded:
+        total_mb = result.manifest["total_bytes"] / 1_000_000
+        typer.echo(f"Downloaded {spec.name} to {result.out_dir}")
+        typer.echo(f"  files: {result.manifest['file_count']} ({total_mb:.1f} MB)")
+        typer.echo(f"  license: {spec.license}")
+        typer.echo(f"  manifest: {result.manifest_path}")
+    else:
+        typer.echo(f"{spec.name} requires manual access.")
+        typer.echo(f"  access: {spec.source_url}")
+        typer.echo(f"  license: {spec.license}")
+        typer.echo(f"  manifest: {result.manifest_path}")
+
+
 @mock_app.command("photos")
 def photos_command(
     scene: Annotated[

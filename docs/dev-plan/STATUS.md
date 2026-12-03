@@ -9,7 +9,7 @@ commit + push, apoi actualizarea acestui fișier.
 | Pas | Componentă | Stare |
 |---|---|---|
 | 01 | [Repo, tooling, infra locală](01-repo-infra.md) | ✅ Completat |
-| 02 | [Date mock: generator sintetic + seturi publice](02-mock-data.md) | 🚧 În lucru (Partea A ✅; B/C rămân) |
+| 02 | [Date mock: generator sintetic + seturi publice](02-mock-data.md) | 🚧 În lucru (A ✅, B ✅; C rămâne) |
 | 03 | [Baza de date + API core](03-db-api-core.md) | ☐ |
 | 04 | [Stocare + ingestie media](04-ingest-storage.md) | ☐ |
 | 05 | [Fotogrametrie](05-photogrammetry.md) | ☐ |
@@ -31,7 +31,10 @@ commit + push, apoi actualizarea acestui fișier.
   pentru că nu există Docker daemon; `docker compose config -q` trece. Rularea completă a stack-ului
   și verificarea `healthy` se fac pe hostul cu Docker.
 - **Pasul 02, Partea A:** generator determinist pentru cele 4 preseturi, COG-uri valide,
-  `mock photos` cu EXIF GPS, preview-uri și teste (39 de teste în total). Părțile B și C rămân.
+  `mock photos` cu EXIF GPS, preview-uri și teste (45 de teste în total).
+- **Pasul 02, Partea B:** registry cu 6 seturi publice, download automat pentru ODM Brighton Beach
+  și Aukerman, manifeste cu licență/SHA-256, manifeste manuale pentru seturile restricționate.
+  Brighton Beach a fost descărcat și verificat (18 poze, BSD-2-Clause).
 - **Baza de date:** MySQL 8.0.44 (InnoDB, `utf8mb4`) rulează în containerul existent de pe host;
   compose-ul nu pornește un MySQL. Conexiunea se configurează prin `MYSQL_HOST`/`MYSQL_PORT`/
   `MYSQL_DATABASE`/`MYSQL_USER`/`MYSQL_PASSWORD`. Geometriile sunt GeoJSON (EPSG:4326, lon/lat)

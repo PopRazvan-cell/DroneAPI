@@ -64,6 +64,8 @@ make fmt           # ruff format + ruff check --fix
 make migrate       # alembic upgrade head
 make mock-data     # generatorul de date mock (preset water, seed 42)
 make mock-data PRESET=gaps_rows SEED=7
+make public-data   # descarcă setul public implicit (odm_brighton_beach)
+make public-data DATASET=odm_aukerman
 make openapi       # scrie openapi/openapi.json
 make openapi-check # verifică dacă openapi/openapi.json este la zi
 make gate-a0       # lint + teste + OpenAPI + smoke test compose
@@ -93,6 +95,27 @@ uv run --group geo --group cv agridrone mock photos \
 
 Preseturi: `water`, `gaps_rows`, `gaps_dense`, `tiny`. Pentru teste rapide se folosește `tiny`
 (512 × 512 px). Fișierele generate stau în `data/` și nu se comit.
+
+## Seturi publice
+
+```bash
+uv run agridrone mock datasets
+uv run agridrone mock download --dataset odm_brighton_beach
+uv run agridrone mock download --dataset agriculture_vision   # manifest manual, fără download
+```
+
+Seturile disponibile:
+
+- `odm_brighton_beach` — 18 poze cu GPS EXIF, BSD-2-Clause, descărcare automată;
+- `odm_aukerman` — 77 poze cu GPS EXIF, CC0-1.0, descărcare automată (~543 MB);
+- `agriculture_vision` — non-comercial, acces prin acceptarea termenilor;
+- `dronedeploy_sample` — licență neclară, manifest manual;
+- `weedmap` — licență neprecizată pe pagina setului, manifest manual;
+- `cropandweed` — licență non-comercială, manifest manual.
+
+Fiecare download scrie `MANIFEST.json` cu sursă, licență, dată, dimensiuni și SHA-256.
+Datele ajung în `data/public/` și nu se comit. Seturile cu acces manual primesc doar manifestul
+și un mesaj cu linkul de acces.
 
 ## Configurare
 

@@ -9,7 +9,7 @@ COMPOSE := docker compose --env-file $(ENV_FILE) -f $(COMPOSE_FILE)
 export AGRIDRONE_UID := $(shell id -u)
 export AGRIDRONE_GID := $(shell id -g)
 
-.PHONY: help env dirs build up down logs ps test lint fmt migrate mock-data openapi openapi-check gate-a0
+.PHONY: help env dirs build up down logs ps test lint fmt migrate mock-data public-data openapi openapi-check gate-a0
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*## "}; {printf "  %-16s %s\n", $$1, $$2}'
@@ -54,9 +54,13 @@ migrate: ## Apply database migrations
 
 PRESET ?= water
 SEED ?= 42
+DATASET ?= odm_brighton_beach
 
 mock-data: ## Generate mock data (step 02, Part A)
 	uv run --group geo --group cv agridrone mock generate --preset $(PRESET) --seed $(SEED) --overwrite
+
+public-data: ## Download a public dataset (step 02, Part B)
+	uv run agridrone mock download --dataset $(DATASET)
 
 openapi: ## Write openapi/openapi.json
 	uv run agridrone openapi --out openapi/openapi.json
