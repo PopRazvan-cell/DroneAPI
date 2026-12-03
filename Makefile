@@ -14,10 +14,8 @@ export AGRIDRONE_GID := $(shell id -g)
 help: ## Show available targets
 	@grep -E '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*## "}; {printf "  %-16s %s\n", $$1, $$2}'
 
-env: $(ENV_FILE) ## Create .env from .env.example if missing
-
-$(ENV_FILE):
-	cp .env.example .env
+env: ## Create .env and add any missing keys from .env.example
+	uv run python scripts/sync_env.py
 
 dirs: ## Create the data/storage directories with the host user
 	mkdir -p data/store/_uploads data/synthetic data/public data/samples data/work

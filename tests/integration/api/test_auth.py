@@ -26,7 +26,7 @@ def test_dev_token_is_refused_in_prod(test_database: object, tmp_path: object) -
     settings = Settings(
         _env_file=None,
         env="prod",
-        database_url=test_database.url,
+        database_url_override=test_database.url,
         data_dir=Path(str(tmp_path)) / "data",
         storage_dir=Path(str(tmp_path)) / "data" / "store",
     )

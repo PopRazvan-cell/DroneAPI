@@ -51,8 +51,8 @@ class Settings(BaseSettings):
     mysql_password: SecretStr | None = Field(default=None, validation_alias="MYSQL_PASSWORD")
 
     # Optional escape hatch for tests and one-off tools. Normal deployments build
-    # the URL from the MYSQL_* values in .env.
-    database_url: str | None = None
+    # the URL from the MYSQL_* values in .env. The old AGRIDRONE_DATABASE_URL is ignored.
+    database_url_override: str | None = Field(default=None, validation_alias="DATABASE_URL_OVERRIDE")
     redis_url: str = "redis://localhost:6379/0"
 
     @field_validator("cors_origins", mode="before")
@@ -66,8 +66,8 @@ class Settings(BaseSettings):
     @property
     def sqlalchemy_database_url(self) -> str:
         """Build the MySQL URL from ``.env`` values, never from hardcoded defaults."""
-        if self.database_url:
-            return self.database_url
+        if self.database_url_override:
+            return self.database_url_override
         missing = [
             name
             for name, value in (

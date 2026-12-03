@@ -196,7 +196,7 @@ def test_database() -> Iterator[TestDatabase]:
 def test_settings(test_database: TestDatabase, tmp_path: Path) -> Settings:
     return Settings(
         _env_file=None,
-        database_url=test_database.url,
+        database_url_override=test_database.url,
         data_dir=tmp_path / "data",
         storage_dir=tmp_path / "data" / "store",
         redis_url="redis://127.0.0.1:1/0",
