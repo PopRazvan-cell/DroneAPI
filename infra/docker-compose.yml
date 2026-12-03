@@ -1,7 +1,8 @@
 name: agridrone
 
-# Host ports are mapped into 7100-7200 so this stack can coexist with other
-# containers on the same machine. Container-internal ports keep the contract values.
+# Local development stack. MySQL is NOT started here: api/worker read MYSQL_*
+# from the repository-root .env through env_file. No DB host/port/name is
+# hardcoded in this file.
 
 x-app-environment: &app-environment
   AGRIDRONE_ENV: ${AGRIDRONE_ENV:-dev}
@@ -15,11 +16,6 @@ x-app-environment: &app-environment
   AGRIDRONE_PHOTOGRAMMETRY_MODE: ${AGRIDRONE_PHOTOGRAMMETRY_MODE:-mock}
   AGRIDRONE_NODEODM_URL: http://nodeodm:3000
   AGRIDRONE_TUS_URL: ${AGRIDRONE_TUS_URL:-http://localhost:7101/files/}
-  MYSQL_HOST: ${MYSQL_HOST:?MYSQL_HOST is required in .env}
-  MYSQL_PORT: ${MYSQL_PORT:?MYSQL_PORT is required in .env}
-  MYSQL_DATABASE: ${MYSQL_DATABASE:?MYSQL_DATABASE is required in .env}
-  MYSQL_USER: ${MYSQL_USER:?MYSQL_USER is required in .env}
-  MYSQL_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD is required in .env}
   AGRIDRONE_REDIS_URL: redis://redis:6379/0
 
 x-app: &app
@@ -28,14 +24,17 @@ x-app: &app
     dockerfile: Dockerfile
   image: agridrone-api:local
   user: "${AGRIDRONE_UID:-1000}:${AGRIDRONE_GID:-1000}"
+  env_file:
+    - path: ../.env
+      required: false
   environment: *app-environment
   volumes:
     - ../data:/data
     - ../src:/app/src
-  init: true
-  restart: unless-stopped
   extra_hosts:
     - "host.docker.internal:host-gateway"
+  init: true
+  restart: unless-stopped
   depends_on:
     redis:
       condition: service_healthy
@@ -119,7 +118,6 @@ services:
         "--loglevel=INFO",
       ]
     healthcheck:
-      # $$ escapes Compose interpolation; the container shell expands $HOSTNAME.
       test:
         [
           "CMD-SHELL",

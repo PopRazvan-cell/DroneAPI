@@ -27,6 +27,9 @@ uv run agridrone --help
 docker compose up -d --build
 ```
 
+Compose poate fi rulat și din `infra/`: fișierul încarcă `../.env` prin `env_file`, iar `MYSQL_*`
+ajung în containere fără interpolare obligatorie.
+
 API-ul este la **http://localhost:7100**, nu la 8000:
 
 ```bash
@@ -164,6 +167,14 @@ curl -H 'Authorization: Bearer dev-token' http://localhost:7100/api/v1/farms
 ```
 
 ## Dacă API-ul nu pornește
+
+Dacă `docker compose` raportează o variabilă lipsă, rulează:
+
+```bash
+make env
+```
+
+Apoi:
 
 ```bash
 docker compose ps
