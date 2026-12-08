@@ -135,3 +135,45 @@ class ImportResult(BaseModel):
     items: list[ImportItem]
     total: int
     committed: int
+
+
+class UploadSessionOut(BaseModel):
+    tus_endpoint: str
+    upload_token: str
+    max_file_size: int
+
+
+class MediaOut(BaseModel):
+    id: UUID
+    flight_id: UUID
+    filename: str
+    media_type: str
+    captured_at: datetime | None
+    latitude: float | None
+    longitude: float | None
+    altitude_m: float | None
+    camera_make: str | None
+    camera_model: str | None
+    quality_score: float | None
+    is_blurry: bool
+    status: str
+    warnings: list[str] | None
+    size_bytes: int
+    sha256: str
+    file_url: str
+    thumbnail_url: str | None
+
+
+class CaptureSummaryOut(BaseModel):
+    media_count: int
+    photo_count: int
+    video_count: int
+    rejected_count: int
+    rejected_reasons: list[dict[str, Any]]
+    capture_start: str | None
+    capture_end: str | None
+    avg_altitude_m: float | None
+    coverage_pct: float
+    gps_count: int
+    without_gps_count: int
+    warning_counts: dict[str, int]

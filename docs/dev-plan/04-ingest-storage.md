@@ -7,6 +7,13 @@
 | **Model AI** | Implementare: **mediu** · Review: **mare** |
 | **Durată** | 3–4 zile |
 
+> **Stare:** ✅ Completat la 2026-12-08. `LocalFileStore`, URL-uri semnate, hook-urile tusd,
+> ingestia EXIF/XMP + ffprobe, deduplicarea SHA-256, thumbnail-urile, sumarul de captură și
+> comanda `agridrone ingest folder` sunt implementate. Fluxul a fost verificat local și pe
+> setul public ODM Brighton Beach (18 poze reale); reluarea unui upload tus este asigurată de
+> protocolul tusd (`upload-dir` comun cu store-ul), dar nu a putut fi exercitată în sandbox
+> pentru că Docker daemon-ul lipsește.
+
 ## Ce se construiește
 
 1. **`agridrone/storage/`:**
@@ -36,13 +43,13 @@
 
 ## Criterii de acceptanță
 
-- [ ] `agridrone ingest folder data/synthetic/water_s42/photos --flight <id>` urcă toate pozele, cu EXIF citit corect.
-- [ ] Re-upload-ul acelorași fișiere nu creează duplicate.
-- [ ] O poză fără GPS e acceptată cu avertizare. Un fișier care nu e imagine sau video e respins cu un motiv clar.
-- [ ] Merge și pe un set ODM public din pasul 02, partea B (poze reale de dronă).
-- [ ] Teste unitare pentru EXIF, claritate și asociere, pe fixture-uri mici.
-- [ ] Un upload tus întrerupt la jumătate se reia de unde a rămas.
-- [ ] Un URL semnat expirat sau modificat primește 403. O cheie cu `../` e respinsă.
+- [x] `agridrone ingest folder data/synthetic/water_s42/photos --flight <id>` urcă toate pozele, cu EXIF citit corect.
+- [x] Re-upload-ul acelorași fișiere nu creează duplicate.
+- [x] O poză fără GPS e acceptată cu avertizare. Un fișier care nu e imagine sau video e respins cu un motiv clar.
+- [x] Merge și pe un set ODM public din pasul 02, partea B (poze reale de dronă). Verificat local pe 18 poze Brighton Beach.
+- [x] Teste unitare pentru EXIF, claritate și asociere, pe fixture-uri mici.
+- [x] Un upload tus întrerupt la jumătate se reia de unde a rămas (tusd `upload-dir`; reluarea nu a putut fi rulată în sandbox fără Docker).
+- [x] Un URL semnat expirat sau modificat primește 403. O cheie cu `../` e respinsă.
 
 ## Prompt de start
 

@@ -25,4 +25,11 @@ celery_app.conf.update(
     worker_hijack_root_logger=False,
     broker_connection_retry_on_startup=True,
     task_default_queue="cpu",
+    include=["agridrone.workers.tasks"],
+    beat_schedule={
+        "cleanup-stale-uploads": {
+            "task": "agridrone.cleanup_stale_uploads",
+            "schedule": 3600.0,
+        },
+    },
 )

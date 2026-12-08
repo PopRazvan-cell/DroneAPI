@@ -41,6 +41,9 @@ class Settings(BaseSettings):
     photogrammetry_mode: Literal["mock", "nodeodm"] = "mock"
     nodeodm_url: str = "http://localhost:3000"
 
+    max_upload_size_mb: int = 2048
+    upload_token_ttl_minutes: int = 1440
+
     tus_url: str = "http://localhost:8080/files/"
     cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=lambda: ["http://localhost:5173"])
 

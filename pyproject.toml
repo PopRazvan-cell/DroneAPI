@@ -81,10 +81,21 @@ indent-style = "space"
 python_version = "3.12"
 strict = true
 mypy_path = "src"
-packages = ["agridrone.core", "agridrone.cv", "agridrone.geo", "agridrone.mission"]
+packages = [
+    "agridrone.core",
+    "agridrone.cv",
+    "agridrone.geo",
+    "agridrone.ingest",
+    "agridrone.mission",
+    "agridrone.storage",
+]
 warn_unreachable = true
 show_error_codes = true
 pretty = true
+
+[[tool.mypy.overrides]]
+module = ["piexif.*", "scipy.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 minversion = "8.0"

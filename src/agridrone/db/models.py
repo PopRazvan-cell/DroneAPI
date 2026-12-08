@@ -45,6 +45,9 @@ class Organization(CreatedAtMixin, Base):
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid7)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     slug: Mapped[str] = mapped_column(String(100), nullable=False, unique=True)
+    timezone: Mapped[str] = mapped_column(
+        String(64), nullable=False, default="Europe/Bucharest", server_default="Europe/Bucharest"
+    )
 
 
 class AppUser(CreatedAtMixin, Base):
@@ -149,6 +152,19 @@ class Flight(CreatedAtMixin, Base):
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
+class MediaRejection(CreatedAtMixin, Base):
+    __tablename__ = "media_rejection"
+    __table_args__ = (Index("ix_media_rejection_flight_id", "flight_id"),)
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid7)
+    flight_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("flight.id", ondelete="CASCADE"), nullable=False
+    )
+    filename: Mapped[str] = mapped_column(String(255), nullable=False)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    size_bytes: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+
 class MediaAsset(CreatedAtMixin, Base):
     __tablename__ = "media_asset"
     __table_args__ = (
@@ -168,6 +184,11 @@ class MediaAsset(CreatedAtMixin, Base):
     captured_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
     longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    altitude_m: Mapped[float | None] = mapped_column(Float, nullable=True)
+    camera_make: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    camera_model: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    thumbnail_key: Mapped[str | None] = mapped_column(Text, nullable=True)
+    warnings: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
     quality_score: Mapped[float | None] = mapped_column(Float, nullable=True)
     is_blurry: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     status: Mapped[str] = mapped_column(String(30), nullable=False, default="uploaded")

@@ -15,6 +15,7 @@ from agridrone.core.config import Settings
 from agridrone.core.constants import DEV_USER_EMAIL
 from agridrone.core.errors import UnauthorizedError
 from agridrone.db.models import AppUser
+from agridrone.storage.filestore import LocalFileStore
 
 bearer_scheme = HTTPBearer(
     scheme_name="DevToken",
@@ -77,3 +78,10 @@ async def get_current_user(
 
 
 CurrentUserDep = Annotated[AppUser, Depends(get_current_user)]
+
+
+def get_file_store(settings: SettingsDep) -> LocalFileStore:
+    return LocalFileStore(settings.storage_dir, settings.secret_key.get_secret_value())
+
+
+FileStoreDep = Annotated[LocalFileStore, Depends(get_file_store)]

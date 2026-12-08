@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from agridrone import __version__
 from agridrone.api.errors import register_exception_handlers
+from agridrone.api.internal import router as internal_router
 from agridrone.api.v1.router import api_router
 from agridrone.core.config import Settings, get_settings
 from agridrone.core.logging import configure_logging
@@ -54,6 +55,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     register_exception_handlers(app)
     app.include_router(api_router, prefix="/api/v1")
+    app.include_router(internal_router)
     return app
 
 

@@ -16,6 +16,8 @@ x-app-environment: &app-environment
   AGRIDRONE_PHOTOGRAMMETRY_MODE: ${AGRIDRONE_PHOTOGRAMMETRY_MODE:-mock}
   AGRIDRONE_NODEODM_URL: http://nodeodm:3000
   AGRIDRONE_TUS_URL: ${AGRIDRONE_TUS_URL:-http://localhost:7101/files/}
+  AGRIDRONE_MAX_UPLOAD_SIZE_MB: ${AGRIDRONE_MAX_UPLOAD_SIZE_MB:-2048}
+  AGRIDRONE_UPLOAD_TOKEN_TTL_MINUTES: ${AGRIDRONE_UPLOAD_TOKEN_TTL_MINUTES:-1440}
   AGRIDRONE_REDIS_URL: redis://redis:6379/0
 
 x-app: &app
@@ -127,6 +129,18 @@ services:
       timeout: 15s
       retries: 3
       start_period: 15s
+
+  beat:
+    <<: *app
+    command:
+      [
+        "celery",
+        "-A",
+        "agridrone.workers.celery_app:celery_app",
+        "beat",
+        "--loglevel=INFO",
+        "--schedule=/tmp/celerybeat-schedule",
+      ]
 
   nodeodm:
     image: opendronemap/nodeodm:latest

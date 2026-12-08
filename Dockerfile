@@ -36,7 +36,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     LOGNAME=agridrone
 
 RUN apt-get update \
-    && apt-get install --yes --no-install-recommends libexpat1 libglib2.0-0 libgomp1 libsqlite3-0 \
+    && apt-get install --yes --no-install-recommends ffmpeg libexpat1 libglib2.0-0 libgomp1 libsqlite3-0 \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 1000 agridrone \
     && useradd --uid 1000 --gid 1000 --create-home --shell /usr/sbin/nologin agridrone \

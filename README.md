@@ -37,7 +37,7 @@ curl -i http://localhost:7100/api/v1/healthz
 curl -H 'Authorization: Bearer dev-token' http://localhost:7100/api/v1/farms
 ```
 
-`make up` pornește Redis, tusd, API-ul și worker-ul. MySQL este containerul existent de pe host,
+`make up` pornește Redis, tusd, API-ul, worker-ul și beat-ul de cleanup. MySQL este containerul existent de pe host,
 configurat prin `MYSQL_HOST`/`MYSQL_PORT` în `.env`; API-ul îl verifică prin `/healthz`.
 Toate serviciile cu healthcheck trebuie să ajungă `healthy`. NodeODM nu pornește implicit:
 
@@ -53,6 +53,7 @@ docker compose --env-file .env -f infra/docker-compose.yml --profile odm up -d
 | tusd | 7101 | upload-uri reluabile, scrie în `data/store/_uploads` |
 | MySQL | `MYSQL_PORT` (implicit 3306) | container existent pe host; baza `Agridrone` (case-sensitive) |
 | Redis | 7103 | broker Celery |
+| beat | – | cleanup periodic al upload-urilor tus abandonate |
 | NodeODM | 7104 | doar cu profilul `odm`, `platform: linux/amd64` |
 | Web (Vite) | 5173 | `agridrone-web`, origine permisă prin CORS |
 
@@ -65,7 +66,7 @@ Containerul MySQL existent trebuie să fie accesibil din rețeaua Docker a stack
 folosește `host.docker.internal:MYSQL_PORT` (prin `extra_hosts: host-gateway`); dacă MySQL e într-o
 rețea Docker comună, setează `MYSQL_HOST` la numele containerului și atașează serviciile la acea rețea.
 
-API-ul, worker-ul și tusd montează același director `data/` și rulează cu UID/GID-ul utilizatorului
+API-ul, worker-ul, beat-ul și tusd montează același director `data/` și rulează cu UID/GID-ul utilizatorului
 hostului (`AGRIDRONE_UID`/`AGRIDRONE_GID`, exportate de Makefile), ca scrierile să fie consistente.
 
 ## Comenzi
@@ -89,6 +90,10 @@ make seed-fixture  # fixture JSON pentru DB (inserarea reală la pasul 03)
 make openapi       # scrie openapi/openapi.json
 make openapi-check # verifică dacă openapi/openapi.json este la zi
 make gate-a0       # lint + teste + OpenAPI + smoke test compose
+
+# ingestie locală (fallback fără browser); deduplică după SHA-256
+uv run agridrone ingest folder data/synthetic/water_s42/photos --flight <flight-id>
+uv run agridrone ingest cleanup --older-than-hours 48
 ```
 
 Testele și lint-ul se pot rula și direct:
@@ -99,6 +104,19 @@ uv run pytest
 uv run ruff check
 uv run mypy
 ```
+
+## Teste pentru fiecare dezvoltare
+
+Orice funcționalitate sau modificare nouă se livrează **împreună cu teste automate**, atât în repo, cât și în Test Manager. Un PR fără teste nu este considerat complet.
+
+- Testele unitare și de integrare se scriu în `tests/` și trebuie să treacă la `uv run pytest`, `uv run ruff check` și `uv run mypy`.
+- Pentru fiecare dezvoltare nouă, adăugați sau actualizați testele și în Test Manager:
+  - cazurile HTTP pentru endpointurile atinse, în suita **API - AgriDrone**;
+  - testele unitare și de contract din CI sunt vizibile prin suita command **Backend - CI (unit & contract, fără MySQL)**.
+- După adăugare, porniți suita în Test Manager și reparați testele până când trec. Nu modificați aplicația doar ca să treacă testul.
+- Datele de test se prefixează cu `[TEST QA]` și se curăță la finalul fluxului; credențialele stau doar în configurația suitei sau în `{{env.NUME}}`, niciodată în fișiere versionate.
+- Dacă schimbați testele din repo, sincronizați-le în workspace-ul `workspaces/agridrone` al Test Manager înainte de rularea suitei command.
+- Contractul platformei este disponibil la `GET https://testmanager.binarysquad.club/api/help`.
 
 ## Date sintetice
 
