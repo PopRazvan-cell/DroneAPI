@@ -24,7 +24,9 @@ router = APIRouter(tags=["internal"])
 
 
 def _accept() -> JSONResponse:
-    return JSONResponse({"HTTPResponse": {"StatusCode": 200}})
+    # Leave the response untouched so tusd keeps its protocol status
+    # (201 Created for create, 204 No Content for PATCH).
+    return JSONResponse({})
 
 
 def _reject(message: str, status: int = 400) -> JSONResponse:

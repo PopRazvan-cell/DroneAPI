@@ -162,7 +162,6 @@ def test_tus_pre_create_rejects_non_media_and_bad_token(
         json=_hook_payload("pre-create", flight_id, token, "photo.jpg"),
     )
     assert accepted.status_code == 200
-    assert accepted.json()["HTTPResponse"]["StatusCode"] == 200
     assert "RejectUpload" not in accepted.json()
 
     summary = client.get(f"/api/v1/flights/{flight_id}/capture-summary", headers=auth_headers)
@@ -180,8 +179,7 @@ def test_tus_finish_ingests_deduplicates_and_serves_signed_files(
 ) -> None:
     token = _upload_token(client, auth_headers, flight_id)
     first_id = uuid4().hex
-    first = _post_finish(client, settings, flight_id, token, first_id, mock_photo)
-    assert first["HTTPResponse"]["StatusCode"] == 200
+    _post_finish(client, settings, flight_id, token, first_id, mock_photo)
 
     listed = client.get(f"/api/v1/flights/{flight_id}/media", headers=auth_headers)
     assert listed.status_code == 200, listed.text
@@ -234,8 +232,7 @@ def test_tus_finish_ingests_deduplicates_and_serves_signed_files(
     assert summary.json()["coverage_pct"] >= 0
 
     duplicate_id = uuid4().hex
-    duplicate = _post_finish(client, settings, flight_id, token, duplicate_id, mock_photo)
-    assert duplicate["HTTPResponse"]["StatusCode"] == 200
+    _post_finish(client, settings, flight_id, token, duplicate_id, mock_photo)
     listed_again = client.get(f"/api/v1/flights/{flight_id}/media", headers=auth_headers)
     assert listed_again.json()["total"] == 1
 
@@ -254,10 +251,9 @@ def test_no_gps_photo_is_accepted_with_warning(
     path.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(image).save(path, quality=90)
     try:
-        response = _post_finish(client, settings, flight_id, token, uuid4().hex, path)
+        _post_finish(client, settings, flight_id, token, uuid4().hex, path)
     finally:
         path.unlink(missing_ok=True)
-    assert response["HTTPResponse"]["StatusCode"] == 200
 
     listed = client.get(f"/api/v1/flights/{flight_id}/media", headers=auth_headers)
     item = listed.json()["items"][0]

@@ -10,9 +10,9 @@
 > **Stare:** ✅ Completat la 2026-12-08. `LocalFileStore`, URL-uri semnate, hook-urile tusd,
 > ingestia EXIF/XMP + ffprobe, deduplicarea SHA-256, thumbnail-urile, sumarul de captură și
 > comanda `agridrone ingest folder` sunt implementate. Fluxul a fost verificat local și pe
-> setul public ODM Brighton Beach (18 poze reale); reluarea unui upload tus este asigurată de
-> protocolul tusd (`upload-dir` comun cu store-ul), dar nu a putut fi exercitată în sandbox
-> pentru că Docker daemon-ul lipsește.
+> setul public ODM Brighton Beach (18 poze reale). În Test Manager există și un test E2E care
+> face un upload real prin tusd, verifică fișierul în `GET /flights/{id}/media`, URL-ul semnat
+> și thumbnail-ul; reluarea după întrerupere rămâne de validat pe host.
 
 ## Ce se construiește
 

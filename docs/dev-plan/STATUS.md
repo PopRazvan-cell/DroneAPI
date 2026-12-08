@@ -45,9 +45,11 @@ commit + push, apoi actualizarea acestui fișier.
   hook-uri tusd `pre-create`/`post-finish`, ingestie EXIF/XMP + ffprobe, deduplicare SHA-256,
   blur score, asociere GPS cu buffer de 50 m, thumbnail 512 px, sumar de captură, respingeri
   înregistrate în `media_rejection`, comandă `agridrone ingest folder` și cleanup pentru
-  upload-uri abandonate. 111 teste trec (1 sărit local: migrarea pe bază dedicată).
-  Fluxul a fost verificat pe setul ODM Brighton Beach (18 poze). Reluarea tus și testul de
-  migrare se validează pe host/CI, unde există Docker respectiv `TEST_MIGRATION_DATABASE_URL`.
+  upload-uri abandonate. 111 teste trec, 2 sunt sărite local (migrarea pe bază dedicată și
+  testul E2E tus, care rulează în Test Manager cu infrastructura live). Fluxul a fost verificat
+  pe setul ODM Brighton Beach (18 poze). În Test Manager: suita API 56/56, suita command
+  90/90 și suita E2E media 1/1. Reluarea unui upload întrerupt și testul de migrare se
+  validează pe host/CI, unde există Docker respectiv `TEST_MIGRATION_DATABASE_URL`.
 - **Baza de date:** MySQL 8.0.44 (InnoDB, `utf8mb4`) rulează în containerul existent de pe host;
   compose-ul nu pornește un MySQL. Conexiunea se configurează prin `MYSQL_HOST`/`MYSQL_PORT`/
   `MYSQL_DATABASE`/`MYSQL_USER`/`MYSQL_PASSWORD`. Geometriile sunt GeoJSON (EPSG:4326, lon/lat)
