@@ -11,6 +11,8 @@ Faza curentă: dezvoltare pe date mock. Fără integrare cu drona.
 
 Orice schimbare de API regenerează `openapi/openapi.json` (`make openapi`) și îl comite în același PR.
 
+Pentru fiecare dezvoltare nouă se scriu teste automate în `tests/` **și** în Test Manager: cazuri HTTP în suita **API - AgriDrone** pentru endpointurile atinse, iar testele unitare/de contract din CI sunt vizibile prin suita command **Backend - CI (unit & contract, fără MySQL)**. Testele se rulează în Test Manager până trec; datele de test folosesc prefixul `[TEST QA]` și se curăță la final.
+
 Comenzi:
 - teste și lint: `uv run pytest && uv run ruff check`
 - deploy producție: `deploy/` (vezi [16-deploy.md](docs/dev-plan/16-deploy.md))
