@@ -19,6 +19,7 @@ dependencies = [
     "typer>=0.12",
     "tzdata>=2024.1",
     "uvicorn[standard]>=0.30",
+    "pyodm>=1.5",
 ]
 
 [project.scripts]
@@ -87,6 +88,7 @@ packages = [
     "agridrone.geo",
     "agridrone.ingest",
     "agridrone.mission",
+    "agridrone.photogrammetry",
     "agridrone.storage",
 ]
 warn_unreachable = true
@@ -94,7 +96,7 @@ show_error_codes = true
 pretty = true
 
 [[tool.mypy.overrides]]
-module = ["piexif.*", "scipy.*"]
+module = ["piexif.*", "pyodm.*", "rasterio.*", "scipy.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

@@ -117,6 +117,10 @@ async def seed_database(
             )
 
         for flight_payload in seed_plan.get("flights", []):
+            notes = flight_payload.get("notes")
+            scene_dir = flight_payload.get("scene_dir")
+            if scene_dir:
+                notes = f"{notes}; scene_dir={scene_dir}" if notes else f"scene_dir={scene_dir}"
             session.add(
                 Flight(
                     id=UUID(flight_payload["id"]),
@@ -125,7 +129,7 @@ async def seed_database(
                     type=flight_payload["type"],
                     altitude_m=float(flight_payload["altitude_m"]),
                     status=flight_payload.get("status", "planned"),
-                    notes=flight_payload.get("notes"),
+                    notes=notes,
                 )
             )
 

@@ -27,7 +27,13 @@ def test_filestore_roundtrip_and_usage(tmp_path: Path) -> None:
     assert not store.exists("a/b/file.txt")
     assert store.exists("a/c/moved.txt")
 
+    source = tmp_path / "source.bin"
+    source.write_bytes(b"copied")
+    store.copy_file("a/c/copied.bin", source)
+    assert store.path("a/c/copied.bin").read_bytes() == b"copied"
+
     store.delete("a/c/moved.txt")
+    store.delete("a/c/copied.bin")
     assert not store.exists("a/c/moved.txt")
     with pytest.raises(NotFoundError):
         store.move("missing", "elsewhere")

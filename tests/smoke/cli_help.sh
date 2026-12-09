@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../.."
 
 help_output="$(uv run agridrone --help)"
 
-for command in mock analyze mission ingest openapi db; do
+for command in mock analyze mission ingest photogrammetry openapi db; do
     if ! grep -Eq "(^|[[:space:]])${command}([[:space:]]|$)" <<<"${help_output}"; then
         echo "Command '${command}' is missing from 'agridrone --help'" >&2
         exit 1

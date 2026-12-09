@@ -16,6 +16,7 @@ class FileStore(Protocol):
     def path(self, key: str) -> Path: ...
     def open(self, key: str, mode: str = "rb") -> IO[Any]: ...
     def write_atomic(self, key: str, data: bytes) -> Path: ...
+    def copy_file(self, key: str, source: Path) -> Path: ...
     def exists(self, key: str) -> bool: ...
     def move(self, source: str, destination: str) -> None: ...
     def list(self, prefix: str = "") -> list[str]: ...
@@ -72,6 +73,20 @@ class LocalFileStore:
         except OSError as exc:
             Path(temporary).unlink(missing_ok=True)
             raise StorageError(f"Failed to write {key}: {exc}") from exc
+        return path
+
+    def copy_file(self, key: str, source: Path) -> Path:
+        """Atomically copy a local file into the store without loading it in memory."""
+        path = self.path(key)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        descriptor, temporary = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+        os.close(descriptor)
+        try:
+            shutil.copyfile(source, temporary)
+            os.replace(temporary, path)
+        except OSError as exc:
+            Path(temporary).unlink(missing_ok=True)
+            raise StorageError(f"Failed to copy {source} -> {key}: {exc}") from exc
         return path
 
     def exists(self, key: str) -> bool:

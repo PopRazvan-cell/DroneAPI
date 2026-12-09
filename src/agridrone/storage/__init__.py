@@ -5,6 +5,7 @@ from agridrone.storage.filestore import FileStore, LocalFileStore
 from agridrone.storage.keys import (
     media_key,
     media_type_for_filename,
+    ortho_key,
     safe_filename,
     thumbnail_key,
     upload_key,
@@ -22,6 +23,7 @@ __all__ = [
     "cleanup_stale_uploads",
     "media_key",
     "media_type_for_filename",
+    "ortho_key",
     "safe_filename",
     "thumbnail_key",
     "upload_key",

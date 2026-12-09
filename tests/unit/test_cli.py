@@ -16,7 +16,7 @@ def test_help_lists_required_subcommands() -> None:
     result = runner.invoke(app, ["--help"])
 
     assert result.exit_code == 0, result.output
-    for command in ("mock", "analyze", "mission", "ingest", "openapi", "db"):
+    for command in ("mock", "analyze", "mission", "ingest", "photogrammetry", "openapi", "db"):
         assert command in result.output
 
 

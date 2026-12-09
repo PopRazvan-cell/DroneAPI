@@ -7,6 +7,12 @@
 | **Model AI** | Implementare: **mediu** · Review: **mare** |
 | **Durată** | 2–4 zile |
 
+> **Stare:** 🔧 Implementat în cod: `PhotogrammetryEngine`, `MockEngine`, `NodeOdmEngine`
+> (PyODM), conversie COG, serviciu de persistență și comanda
+> `agridrone photogrammetry run`. MockEngine este verificat cu teste reale pe scene sintetice;
+> NodeOdmEngine are teste unitare cu un NodeODM fals. Procesarea unui set public pe un NodeODM
+> real rămâne de validat pe host, unde există Docker și profilul `odm`.
+
 ## Ce se construiește
 
 1. **Interfața comună:**
@@ -36,9 +42,9 @@
 
 ## Criterii de acceptanță
 
-- [ ] Mod mock: zborul sintetic produce ortomozaic și DSM pe disc, la cheile din contracte §8, în mai puțin de 10 s.
+- [x] Mod mock: zborul sintetic produce ortomozaic și DSM pe disc, la cheile din contracte §8, în mai puțin de 10 s.
 - [ ] Mod NodeODM: setul public `odm_data_aukerman` (sau altul mic din 02B) se procesează complet și rezultatul se deschide în QGIS.
-- [ ] Erorile ODM (ex. prea puține poze) apar ca status `failed` cu mesaj util, nu ca excepție netratată.
+- [x] Erorile ODM (ex. prea puține poze) apar ca status `failed` cu mesaj util, nu ca excepție netratată.
 
 ## Prompt de start
 

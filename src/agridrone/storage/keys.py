@@ -43,3 +43,8 @@ def media_key(
 
 def thumbnail_key(org_id: object, parcel_id: object, flight_id: object, media_id: object) -> str:
     return f"{org_id}/parcels/{parcel_id}/flights/{flight_id}/thumbs/{media_id}.jpg"
+
+
+def ortho_key(org_id: object, parcel_id: object, flight_id: object, filename: str) -> str:
+    """Return the contract key for an orthophoto, DSM or DTM."""
+    return f"{org_id}/parcels/{parcel_id}/flights/{flight_id}/ortho/{safe_filename(filename)}"

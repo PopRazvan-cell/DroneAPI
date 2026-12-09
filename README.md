@@ -94,6 +94,10 @@ make gate-a0       # lint + teste + OpenAPI + smoke test compose
 # ingestie locală (fallback fără browser); deduplică după SHA-256
 uv run agridrone ingest folder data/synthetic/water_s42/photos --flight <flight-id>
 uv run agridrone ingest cleanup --older-than-hours 48
+
+# fotogrametrie mock (implicit) sau NodeODM, în funcție de AGRIDRONE_PHOTOGRAMMETRY_MODE
+uv run agridrone photogrammetry run --flight <flight-id>
+uv run agridrone photogrammetry run --flight <flight-id> --force
 ```
 
 Testele și lint-ul se pot rula și direct:

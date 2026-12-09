@@ -1,7 +1,7 @@
 # Starea implementării
 
-**Ultima actualizare:** 2026-12-08
-**Pas curent:** **05 — Fotogrametrie** (următorul)
+**Ultima actualizare:** 2026-12-09
+**Pas curent:** **05 — Fotogrametrie** (implementat Mock; NodeODM real de validat pe host)
 
 Se bifează un pas numai după ce criteriile lui de acceptanță sunt îndeplinite. După fiecare pas:
 commit + push, apoi actualizarea acestui fișier.
@@ -12,7 +12,7 @@ commit + push, apoi actualizarea acestui fișier.
 | 02 | [Date mock: generator sintetic + seturi publice](02-mock-data.md) | ✅ Completat (A, B, C) |
 | 03 | [Baza de date + API core](03-db-api-core.md) | ✅ Completat |
 | 04 | [Stocare + ingestie media](04-ingest-storage.md) | ✅ Completat |
-| 05 | [Fotogrametrie](05-photogrammetry.md) | ⏳ Următorul |
+| 05 | [Fotogrametrie](05-photogrammetry.md) | 🔧 Implementat; NodeODM real de validat |
 | 06 | [Procesare geo](06-geo-processing.md) | ☐ |
 | 07 | [CV A: detecție apă](07-cv-water-baseline.md) | ☐ |
 | 08 | [CV B: goluri în cultură](08-cv-gaps-baseline.md) | ☐ |
@@ -48,8 +48,13 @@ commit + push, apoi actualizarea acestui fișier.
   upload-uri abandonate. 111 teste trec, 2 sunt sărite local (migrarea pe bază dedicată și
   testul E2E tus, care rulează în Test Manager cu infrastructura live). Fluxul a fost verificat
   pe setul ODM Brighton Beach (18 poze). În Test Manager: suita API 56/56, suita command
-  90/90 și suita E2E media 1/1. Reluarea unui upload întrerupt și testul de migrare se
+  97/97 și suita E2E media 1/1. Reluarea unui upload întrerupt și testul de migrare se
   validează pe host/CI, unde există Docker respectiv `TEST_MIGRATION_DATABASE_URL`.
+- **Pasul 05:** `PhotogrammetryEngine`, `MockEngine` (implicit, copiază COG-urile unei scene
+  sintetice), `NodeOdmEngine` cu PyODM, conversie COG, persistență `orthomosaic` cu raport/GSD/
+  footprint/error_message și comanda `agridrone photogrammetry run`. 120 teste trec, 2 sunt
+  sărite local (migrarea pe bază dedicată și E2E tus). NodeODM-ul real (setul public) se
+  validează pe host cu profilul `odm`; aici doar engine-ul cu un NodeODM fals este testat.
 - **Baza de date:** MySQL 8.0.44 (InnoDB, `utf8mb4`) rulează în containerul existent de pe host;
   compose-ul nu pornește un MySQL. Conexiunea se configurează prin `MYSQL_HOST`/`MYSQL_PORT`/
   `MYSQL_DATABASE`/`MYSQL_USER`/`MYSQL_PASSWORD`. Geometriile sunt GeoJSON (EPSG:4326, lon/lat)

@@ -11,6 +11,7 @@ import typer
 from agridrone.db.cli import db_app
 from agridrone.ingest.cli import ingest_app
 from agridrone.mock.cli import mock_app
+from agridrone.photogrammetry.cli import photogrammetry_app
 
 DEFAULT_OPENAPI_PATH = Path("openapi/openapi.json")
 
@@ -28,6 +29,7 @@ app.add_typer(mock_app, name="mock")
 app.add_typer(analyze_app, name="analyze")
 app.add_typer(mission_app, name="mission")
 app.add_typer(ingest_app, name="ingest")
+app.add_typer(photogrammetry_app, name="photogrammetry")
 app.add_typer(db_app, name="db")
 
 

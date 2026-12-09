@@ -208,6 +208,9 @@ class Orthomosaic(CreatedAtMixin, Base):
     crs: Mapped[str | None] = mapped_column(String(30), nullable=True)
     gsd_cm: Mapped[float | None] = mapped_column(Float, nullable=True)
     bounds: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    footprint: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    report: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
     status: Mapped[str] = mapped_column(String(30), nullable=False, default="pending")
 
 
