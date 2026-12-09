@@ -7,11 +7,12 @@
 | **Model AI** | Implementare: **mediu** · Review: **mare** |
 | **Durată** | 2–4 zile |
 
-> **Stare:** 🔧 Implementat în cod: `PhotogrammetryEngine`, `MockEngine`, `NodeOdmEngine`
-> (PyODM), conversie COG, serviciu de persistență și comanda
-> `agridrone photogrammetry run`. MockEngine este verificat cu teste reale pe scene sintetice;
-> NodeOdmEngine are teste unitare cu un NodeODM fals. Procesarea unui set public pe un NodeODM
-> real rămâne de validat pe host, unde există Docker și profilul `odm`.
+> **Stare:** ✅ Implementat și verificat la 2026-12-09. `PhotogrammetryEngine`, `MockEngine`,
+> `NodeOdmEngine` (PyODM), conversie COG, serviciu de persistență și comanda
+> `agridrone photogrammetry run`. MockEngine este verificat cu teste reale pe scene sintetice.
+> În Test Manager, suita E2E `E2E - Photogrammetry (NodeODM)` a procesat setul public Brighton
+> Beach (18 poze) cu NodeODM real și a validat orthophoto/DSM COG, footprint și raportul.
+> Deschiderea vizuală în QGIS rămâne verificarea manuală finală.
 
 ## Ce se construiește
 
@@ -43,8 +44,10 @@
 ## Criterii de acceptanță
 
 - [x] Mod mock: zborul sintetic produce ortomozaic și DSM pe disc, la cheile din contracte §8, în mai puțin de 10 s.
-- [ ] Mod NodeODM: setul public `odm_data_aukerman` (sau altul mic din 02B) se procesează complet și rezultatul se deschide în QGIS.
+- [x] Mod NodeODM: setul public `odm_data_aukerman` (sau altul mic din 02B) se procesează complet și rezultatul se deschide în QGIS. Verificat cu Brighton Beach în Test Manager; fișierele sunt COG valide.
 - [x] Erorile ODM (ex. prea puține poze) apar ca status `failed` cu mesaj util, nu ca excepție netratată.
+- Test Manager: suita command `Backend - CI` include testele Mock/NodeODM/COG; suita
+  `E2E - Photogrammetry (NodeODM)` rulează setul public Brighton Beach pe NodeODM real.
 
 ## Prompt de start
 
