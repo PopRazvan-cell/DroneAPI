@@ -1,7 +1,7 @@
 # Starea implementării
 
-**Ultima actualizare:** 2026-12-09
-**Pas curent:** **06 — Procesare geo** (următorul)
+**Ultima actualizare:** 2026-12-26
+**Pas curent:** **07 — CV A: detecție apă** (următorul)
 
 Se bifează un pas numai după ce criteriile lui de acceptanță sunt îndeplinite. După fiecare pas:
 commit + push, apoi actualizarea acestui fișier.
@@ -13,8 +13,8 @@ commit + push, apoi actualizarea acestui fișier.
 | 03 | [Baza de date + API core](03-db-api-core.md) | ✅ Completat |
 | 04 | [Stocare + ingestie media](04-ingest-storage.md) | ✅ Completat |
 | 05 | [Fotogrametrie](05-photogrammetry.md) | ✅ Completat |
-| 06 | [Procesare geo](06-geo-processing.md) | ⏳ Următorul |
-| 07 | [CV A: detecție apă](07-cv-water-baseline.md) | ☐ |
+| 06 | [Procesare geo](06-geo-processing.md) | ✅ Completat |
+| 07 | [CV A: detecție apă](07-cv-water-baseline.md) | ⏳ Următorul |
 | 08 | [CV B: goluri în cultură](08-cv-gaps-baseline.md) | ☐ |
 | 09 | [ML: antrenare modele](09-ml-training.md) | ☐ |
 | 10 | [Orchestrare pipeline](10-pipeline-orchestration.md) | ☐ |
@@ -57,6 +57,11 @@ commit + push, apoi actualizarea acestui fișier.
   Test Manager). NodeODM real a procesat setul public Brighton Beach (18 poze) în suita
   `E2E - Photogrammetry (NodeODM)`; orthophoto/DSM sunt COG valide. Deschiderea vizuală în
   QGIS rămâne verificarea manuală finală.
+- **Pasul 06:** biblioteca geo completă: `crs` (round-trip Hypothesis), `cog` pe tipuri
+  (RGB/DEM/mask/prob), `raster` (aliniere, ferestre, scriere), `clip` cu transform de fereastră,
+  `terrain` (WhiteboxTools + fallback numpy), `vectorize`, `grid` și `coregister` ORB/RANSAC.
+  139 teste trec, 3 sunt sărite local. Binarul WhiteboxTools este descărcat la build-ul imaginii
+  Docker, nu la runtime.
 - **Baza de date:** MySQL 8.0.44 (InnoDB, `utf8mb4`) rulează în containerul existent de pe host;
   compose-ul nu pornește un MySQL. Conexiunea se configurează prin `MYSQL_HOST`/`MYSQL_PORT`/
   `MYSQL_DATABASE`/`MYSQL_USER`/`MYSQL_PASSWORD`. Geometriile sunt GeoJSON (EPSG:4326, lon/lat)

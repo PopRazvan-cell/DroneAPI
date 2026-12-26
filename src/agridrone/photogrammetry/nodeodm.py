@@ -104,15 +104,15 @@ class NodeOdmEngine:
         dtm_source = self._find_asset(out_dir, "dtm.tif", "odm_dtm.tif") if options.dtm else None
 
         ortho_path = out_dir / "orthophoto.cog.tif"
-        to_cog(ortho_source, ortho_path)
+        to_cog(ortho_source, ortho_path, kind="rgb")
         dsm_path = None
         if dsm_source is not None:
             dsm_path = out_dir / "dsm.cog.tif"
-            to_cog(dsm_source, dsm_path)
+            to_cog(dsm_source, dsm_path, kind="dem")
         dtm_path = None
         if dtm_source is not None:
             dtm_path = out_dir / "dtm.cog.tif"
-            to_cog(dtm_source, dtm_path)
+            to_cog(dtm_source, dtm_path, kind="dem")
 
         metadata = read_raster_metadata(ortho_path)
         report: dict[str, Any] = {

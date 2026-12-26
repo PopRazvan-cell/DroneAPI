@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
 from pyproj import Transformer
-from shapely.geometry import Polygon, box
+from shapely.geometry import Point, Polygon, box
 
 from agridrone.core.errors import InvalidInputError
-from agridrone.geo.crs import area_ha, inside_romania, to_utm, utm_epsg_for
+from agridrone.geo.crs import area_ha, inside_romania, to_4326, to_utm, utm_crs_for, utm_epsg_for
 from agridrone.geo.parcels import normalize_parcel_geometry
 
 
@@ -41,6 +43,27 @@ def test_to_utm_preserves_shape() -> None:
     utm = to_utm(geometry)
     assert utm.is_valid
     assert utm.area == pytest.approx(20_000, rel=0.01)
+
+
+def test_area_m2_of_utm_square_roundtrip() -> None:
+    cx, cy = Transformer.from_crs(4326, 32635, always_xy=True).transform(27.10, 44.55)
+    utm_square = box(cx - 50.0, cy - 50.0, cx + 50.0, cy + 50.0)
+    wgs_square = to_4326(utm_square, 32635)
+    from agridrone.geo.crs import area_m2
+
+    assert area_m2(wgs_square) == pytest.approx(10_000.0, abs=5.0)
+
+
+@given(
+    st.floats(20.5, 29.5, allow_nan=False, allow_infinity=False),
+    st.floats(43.6, 48.4, allow_nan=False, allow_infinity=False),
+)
+@settings(max_examples=50, deadline=None)
+def test_roundtrip_wgs84_utm_sub_millimetre(lon: float, lat: float) -> None:
+    point = Point(lon, lat)
+    utm = to_utm(point)
+    back = to_4326(utm, utm_crs_for(point))
+    assert utm.distance(to_utm(back)) < 0.001
 
 
 def test_normalize_parcel_geometry() -> None:

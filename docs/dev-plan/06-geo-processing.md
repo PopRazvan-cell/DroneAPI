@@ -7,6 +7,13 @@
 | **Model AI** | Implementare: **mare** · Review: **mare** (bug-urile geo sunt tăcute) |
 | **Durată** | 3–4 zile |
 
+> **Stare:** ✅ Implementat la 2026-12-26. Modulele `crs`, `cog`, `raster`, `clip`, `terrain`,
+> `vectorize`, `grid` și `coregister` sunt acoperite de teste pe date sintetice: COG valid,
+> overview-uri `nearest` pentru măști, decupare cu transform de fereastră, cele 5 funcții de
+> teren (WhiteboxTools + fallback numpy), vectorizare pe masca `water`, grilă pe parcelă,
+> coregistrare 2,5 m + 1° sub 0,2 m și round-trip CRS Hypothesis sub 1 mm. Binarul WhiteboxTools
+> este descărcat la build-ul imaginii Docker.
+
 ## Ce se construiește (`agridrone/geo/`)
 
 | Modul | Funcții |
@@ -22,13 +29,13 @@
 
 ## Criterii de acceptanță
 
-- [ ] `area_m2` pe un pătrat de 100 × 100 m generat în UTM și convertit în 4326 dă 10 000 ± 5 m².
-- [ ] `to_cog` produce fișiere care trec `rio cogeo validate`.
-- [ ] Măștile reduse în overview-uri păstrează valorile de clasă: niciun cod care nu există în original.
-- [ ] `depth_in_sink` pe scena sintetică `water` găsește depresiunile generate (centrele lor sunt în zonele cu adâncime > 0).
-- [ ] `vectorize` pe masca adevărată reproduce aria apei din `scene.json` cu ± 1%.
-- [ ] `coregister`: o scenă deplasată artificial cu 2,5 m și rotită 1° e realiniată la < 0,2 m eroare.
-- [ ] Teste hypothesis pentru `crs` (dus-întors 4326 → UTM → 4326 cu eroare < 1 mm).
+- [x] `area_m2` pe un pătrat de 100 × 100 m generat în UTM și convertit în 4326 dă 10 000 ± 5 m².
+- [x] `to_cog` produce fișiere care trec `rio cogeo validate`.
+- [x] Măștile reduse în overview-uri păstrează valorile de clasă: niciun cod care nu există în original.
+- [x] `depth_in_sink` pe scena sintetică `water` găsește depresiunile generate (centrele lor sunt în zonele cu adâncime > 0).
+- [x] `vectorize` pe masca adevărată reproduce aria apei din `scene.json` cu ± 1%.
+- [x] `coregister`: o scenă deplasată artificial cu 2,5 m și rotită 1° e realiniată la < 0,2 m eroare.
+- [x] Teste hypothesis pentru `crs` (dus-întors 4326 → UTM → 4326 cu eroare < 1 mm).
 
 ## Prompt de start
 

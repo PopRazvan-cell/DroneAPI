@@ -23,6 +23,8 @@ RUN uv sync --frozen --no-dev --no-install-project --group geo --group cv
 
 COPY src ./src
 RUN uv sync --frozen --no-dev --group geo --group cv --no-editable
+# Fetch the WhiteboxTools binary at image build time, never at runtime.
+RUN /app/.venv/bin/python -c "from whitebox import WhiteboxTools; WhiteboxTools()"
 
 
 FROM python:${PYTHON_VERSION}-slim-bookworm AS runtime
