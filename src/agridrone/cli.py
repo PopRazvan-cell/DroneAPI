@@ -8,6 +8,7 @@ from typing import Annotated
 
 import typer
 
+from agridrone.cv.cli import analyze_app, bench_app, eval_command
 from agridrone.db.cli import db_app
 from agridrone.ingest.cli import ingest_app
 from agridrone.mock.cli import mock_app
@@ -22,15 +23,16 @@ app = typer.Typer(
     add_completion=False,
 )
 
-analyze_app = typer.Typer(help="Run water/gaps analyses (steps 07–08).", no_args_is_help=True)
 mission_app = typer.Typer(help="Plan and export missions (step 14).", no_args_is_help=True)
 
 app.add_typer(mock_app, name="mock")
 app.add_typer(analyze_app, name="analyze")
+app.add_typer(bench_app, name="bench")
 app.add_typer(mission_app, name="mission")
 app.add_typer(ingest_app, name="ingest")
 app.add_typer(photogrammetry_app, name="photogrammetry")
 app.add_typer(db_app, name="db")
+app.command("eval")(eval_command)
 
 
 def _render_openapi() -> str:

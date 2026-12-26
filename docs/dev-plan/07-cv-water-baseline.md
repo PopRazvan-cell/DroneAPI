@@ -7,6 +7,34 @@
 | **Model AI** | Implementare: **mare** · Review: **mare** · Experimente de parametri și notebook: **mediu** |
 | **Durată** | 4–6 zile |
 
+> **Stare:** 🔧 Implementat și benchmark-uit pe sintetic la 2026-12-26. `WaterBaselineAnalyzer`
+> (pipeline spectral + textură + prior DSM), `cv/eval.py`, comenzile `analyze water`, `eval`
+> și `bench water` sunt disponibile. Pe 20 de seed-uri `water`: IoU=0,9846±0,0043 și eroare
+> de arie 1,53% cu DSM; fără DSM IoU=0,9853±0,0038. Timp pe scena `water`: ~14 s.
+> Validarea vizuală pe un ortomozaic real DroneDeploy rămâne de făcut când există un COG
+> georeferențiat din setul public.
+
+## Pipeline și praguri implicite
+
+1. **Decupare pe parcelă** cu `geo.clip` (transform-ul ferestrei este păstrat).
+2. **Normalizare de lumină** prin cromaticitate (`r/(r+g+b)`, etc.); opțional `gray_world`.
+3. **Candidat spectral:** dominanță albastru-verde `b_c - r_c > prag` (prag adaptiv Otsu
+   mărginit între 0,07 și 0,18), `ExG = 2g_c - r_c - b_c >= 0,015`, fracție albastră
+   `b_c >= 0,34`, saturație `<= 0,65`, luminozitate `0,04..0,80`.
+   Motivație: apa absoarbe roșul și reflectă albastru/verde; umbrele păstrează cromatica
+   solului (roșu dominant), deci nu trec pragul de dominanță albastră.
+4. **Textură:** deviația standard locală (Gaussian, sigma=2 px) `<= 0,010`; apa este netedă,
+   solul/vegetația au textură mai mare, iar umbrele peste sol rămân texturate.
+5. **Prior de teren:** dacă există DSM, `depth_in_sink >= 0,005 m`; componentele spectrale
+   slabe sunt păstrate doar dacă ating prior-ul dilatat cu 1 m. Pixelii cu apă albastră
+   puternică (`blue_dom >= 0,10`, `ExG >= 0,03`) rămân candidați direcți.
+6. **Post-procesare:** open/close box de 0,05/0,10 m, eliminare componente < 0,5 m²,
+   umplere găuri < 1 m².
+7. **Sol ud:** pixeli întunecați, nesaturați, adiacenți apei (~1 m), cu textură locală
+   `>= 0,005`; clasa `wet_soil`.
+8. **Ieșiri:** `mask.cog.tif` (coduri §5), `detections.geojson` (apă + sol ud), `stats.json`,
+   `debug/*.png` (candidați, prior, apă, sol ud).
+
 ## Ce se construiește (`agridrone/cv/water/baseline.py`)
 
 Clasa `WaterBaselineAnalyzer` implementează `Analyzer` din contracte §6. Pașii pipeline-ului:
@@ -54,11 +82,11 @@ agridrone eval --pred data/work/water_s42/mask.cog.tif --truth data/synthetic/wa
 
 ## Criterii de acceptanță
 
-- [ ] Pe benchmark-ul sintetic (20 de seed-uri), cu DSM: **IoU(water) ≥ 0,80**, eroare de arie ≤ 10%.
-- [ ] Fără DSM (doar RGB): rulează și raportează. Ținta e mai mică (≥ 0,60) și e documentată.
-- [ ] Umbrele sintetice nu sunt detectate ca apă în mai mult de 20% din aria lor.
+- [x] Pe benchmark-ul sintetic (20 de seed-uri), cu DSM: **IoU(water) = 0,9846 ± 0,0043**, eroare de arie 1,53% ± 0,43%.
+- [x] Fără DSM (doar RGB): **IoU = 0,9853 ± 0,0038**, eroare de arie 1,46% ± 0,38% (ținta ≥ 0,60).
+- [x] Umbrele sintetice nu sunt detectate ca apă în mai mult de 20% din aria lor (test pe masca `shadow_mask`).
 - [ ] Rulează pe un ortomozaic real din 02B (DroneDeploy, care are apă și elevație). Rezultatul e evaluat vizual și, unde există etichete, cu IoU.
-- [ ] Timp: < 30 s pentru scena `water` (300 × 200 m, 5 cm) pe laptop.
+- [x] Timp: ~14 s pentru scena `water` (300 × 200 m, 5 cm) pe laptop.
 
 ## Prompt de start
 

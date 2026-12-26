@@ -98,6 +98,15 @@ uv run agridrone ingest cleanup --older-than-hours 48
 # fotogrametrie mock (implicit) sau NodeODM, în funcție de AGRIDRONE_PHOTOGRAMMETRY_MODE
 uv run agridrone photogrammetry run --flight <flight-id>
 uv run agridrone photogrammetry run --flight <flight-id> --force
+
+# analiză apă + evaluare + benchmark sintetic
+uv run agridrone analyze water \
+  --ortho data/synthetic/water_s42/orthophoto.cog.tif \
+  --dsm data/synthetic/water_s42/dsm.cog.tif \
+  --parcel data/synthetic/water_s42/parcel.geojson --out data/work/water_s42
+uv run agridrone eval --pred data/work/water_s42/mask.cog.tif \
+  --truth data/synthetic/water_s42/truth_mask.cog.tif
+uv run agridrone bench water --seeds 1..20 --jobs 4 --check
 ```
 
 Testele și lint-ul se pot rula și direct:

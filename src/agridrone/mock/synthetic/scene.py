@@ -199,6 +199,16 @@ def generate_scene(
         overview_resampling=Resampling.nearest,
     )
     write_preview(rgb, files["preview"])
+    if texture.shadow_mask.any():
+        files["shadow_mask"] = out_dir / "shadow_mask.cog.tif"
+        write_cog(
+            files["shadow_mask"],
+            texture.shadow_mask.astype(np.uint8),
+            geo.transform,
+            geo.crs,
+            nodata=0,
+            overview_resampling=Resampling.nearest,
+        )
 
     parcel_feature = {
         "type": "Feature",
