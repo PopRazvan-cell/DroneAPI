@@ -7,24 +7,27 @@
 | **Model AI** | Implementare: **mare** · Review: **mare** · Experimente de parametri și notebook: **mediu** |
 | **Durată** | 4–6 zile |
 
-> **Stare:** 🔧 Implementat și benchmark-uit pe sintetic la 2026-12-26. `WaterBaselineAnalyzer`
+> **Stare:** 🔧 Implementat și benchmark-uit pe sintetic la 2026-12-27. `WaterBaselineAnalyzer`
 > (pipeline spectral + textură + prior DSM), `cv/eval.py`, comenzile `analyze water`, `eval`
-> și `bench water` sunt disponibile. Pe 20 de seed-uri `water`: IoU=0,9846±0,0043 și eroare
-> de arie 1,53% cu DSM; fără DSM IoU=0,9853±0,0038. Timp pe scena `water`: ~14 s.
-> Validarea vizuală pe un ortomozaic real DroneDeploy rămâne de făcut când există un COG
-> georeferențiat din setul public.
+> și `bench water` sunt disponibile. Pe 20 de seed-uri `water`: IoU=0,9875±0,0040 și eroare
+> de arie 1,23% cu DSM; fără DSM IoU=0,9887±0,0030. Timp pe scena `water`: ~14 s. Testat
+> suplimentar pe o fotografie reală DJI Mini 2 cu iaz (fără georeferențiere): pragurile
+> implicite detectează bazinul, cu limitările date de lipsa DSM-ului și a ortorectificării.
+> Validarea pe un ortomozaic DroneDeploy georeferențiat rămâne de făcut.
 
 ## Pipeline și praguri implicite
 
 1. **Decupare pe parcelă** cu `geo.clip` (transform-ul ferestrei este păstrat).
 2. **Normalizare de lumină** prin cromaticitate (`r/(r+g+b)`, etc.); opțional `gray_world`.
 3. **Candidat spectral:** dominanță albastru-verde `b_c - r_c > prag` (prag adaptiv Otsu
-   mărginit între 0,07 și 0,18), `ExG = 2g_c - r_c - b_c >= 0,015`, fracție albastră
-   `b_c >= 0,34`, saturație `<= 0,65`, luminozitate `0,04..0,80`.
+   mărginit între 0,05 și 0,18), `ExG = 2g_c - r_c - b_c >= 0,0`, fracție albastră
+   `b_c >= 0,30`, saturație `<= 0,75`, luminozitate `0,03..0,80`.
    Motivație: apa absoarbe roșul și reflectă albastru/verde; umbrele păstrează cromatica
-   solului (roșu dominant), deci nu trec pragul de dominanță albastră.
-4. **Textură:** deviația standard locală (Gaussian, sigma=2 px) `<= 0,010`; apa este netedă,
-   solul/vegetația au textură mai mare, iar umbrele peste sol rămân texturate.
+   solului (roșu dominant), deci nu trec pragul de dominanță albastră. Pragurile largi
+   acoperă și apa verde-închis cu alge/reflexii din fotografiile reale.
+4. **Textură:** deviația standard locală (Gaussian, sigma=2 px) `<= 0,050`; apa este netedă,
+   solul/vegetația au textură mai mare, iar umbrele peste sol rămân texturate. Valoarea
+   permite riplurile și compresia JPEG din fotografiile reale.
 5. **Prior de teren:** dacă există DSM, `depth_in_sink >= 0,005 m`; componentele spectrale
    slabe sunt păstrate doar dacă ating prior-ul dilatat cu 1 m. Pixelii cu apă albastră
    puternică (`blue_dom >= 0,10`, `ExG >= 0,03`) rămân candidați direcți.
@@ -82,8 +85,8 @@ agridrone eval --pred data/work/water_s42/mask.cog.tif --truth data/synthetic/wa
 
 ## Criterii de acceptanță
 
-- [x] Pe benchmark-ul sintetic (20 de seed-uri), cu DSM: **IoU(water) = 0,9846 ± 0,0043**, eroare de arie 1,53% ± 0,43%.
-- [x] Fără DSM (doar RGB): **IoU = 0,9853 ± 0,0038**, eroare de arie 1,46% ± 0,38% (ținta ≥ 0,60).
+- [x] Pe benchmark-ul sintetic (20 de seed-uri), cu DSM: **IoU(water) = 0,9875 ± 0,0040**, eroare de arie 1,23% ± 0,40%.
+- [x] Fără DSM (doar RGB): **IoU = 0,9887 ± 0,0030**, eroare de arie 1,12% ± 0,29% (ținta ≥ 0,60).
 - [x] Umbrele sintetice nu sunt detectate ca apă în mai mult de 20% din aria lor (test pe masca `shadow_mask`).
 - [ ] Rulează pe un ortomozaic real din 02B (DroneDeploy, care are apă și elevație). Rezultatul e evaluat vizual și, unde există etichete, cu IoU.
 - [x] Timp: ~14 s pentru scena `water` (300 × 200 m, 5 cm) pe laptop.

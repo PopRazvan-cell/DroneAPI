@@ -64,10 +64,11 @@ commit + push, apoi actualizarea acestui fișier.
   Docker, nu la runtime.
 - **Pasul 07:** `WaterBaselineAnalyzer` (cromaticitate + ExG + textură + prior DSM),
   `cv/eval.py`, comenzile `analyze water`, `eval` și `bench water`. Benchmark pe 20 seed-uri
-  `water`: cu DSM IoU=0,9846±0,0043, eroare de arie 1,53%±0,43%; fără DSM IoU=0,9853±0,0038,
-  eroare 1,46%±0,38%; timp ~14 s pe scena water. Umbrele sintetice testate separat (≤20%).
-  Validarea vizuală pe un ortomozaic real DroneDeploy rămâne de făcut (setul local nu are COG
-  georeferențiat cu apă).
+  `water`: cu DSM IoU=0,9875±0,0040, eroare de arie 1,23%±0,40%; fără DSM IoU=0,9887±0,0030,
+  eroare 1,12%±0,29%; timp ~14 s pe scena water. Umbrele sintetice testate separat (≤20%).
+  Testat și pe o fotografie reală DJI Mini 2 cu iaz (fără georeferențiere): 11.459 px apă
+  detectați, fără false pozitive mari; validarea pe ortomozaic DroneDeploy georeferențiat
+  rămâne de făcut.
 - **Baza de date:** MySQL 8.0.44 (InnoDB, `utf8mb4`) rulează în containerul existent de pe host;
   compose-ul nu pornește un MySQL. Conexiunea se configurează prin `MYSQL_HOST`/`MYSQL_PORT`/
   `MYSQL_DATABASE`/`MYSQL_USER`/`MYSQL_PASSWORD`. Geometriile sunt GeoJSON (EPSG:4326, lon/lat)
