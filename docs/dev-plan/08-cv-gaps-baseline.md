@@ -35,6 +35,10 @@
   distanțelor dintre maximele locale. Astfel se păstrează robustețea FFT-ului și se elimină
   eroarea de discretizare a frecvenței.
 
+![Explicație vizuală: imagine cu rânduri, spectru FFT și proiecția perpendiculară](../diagrams/fft-rows-explained.png)
+
+*Grafic didactic: imaginea cu rânduri la 70 cm (cu goluri și buruieni), spectrul FFT 2D cu vârful dominant și proiecția perpendiculară care arată vârfurile rândurilor.*
+
 ## Pipeline și praguri implicite
 
 ### Comune — `cv/gaps/vegetation.py`
