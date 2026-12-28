@@ -83,6 +83,7 @@ make migrate       # alembic upgrade head
 make seed          # agridrone db seed (organizație, fermă, 3 parcele, 3 zboruri)
 make mock-data     # generatorul de date mock (preset water, seed 42)
 make mock-data PRESET=gaps_rows SEED=7
+make mock-data PRESET=gaps_dense SEED=3
 make public-data   # descarcă setul public implicit (odm_brighton_beach)
 make public-data DATASET=odm_aukerman
 make samples-data  # poze/video libere pentru galerie
@@ -107,6 +108,14 @@ uv run agridrone analyze water \
 uv run agridrone eval --pred data/work/water_s42/mask.cog.tif \
   --truth data/synthetic/water_s42/truth_mask.cog.tif
 uv run agridrone bench water --seeds 1..20 --jobs 4 --check
+
+# analiză goluri în cultură (auto alege rows/dense după FFT) + benchmark
+uv run agridrone analyze gaps \
+  --ortho data/synthetic/gaps_rows_s7/orthophoto.cog.tif \
+  --parcel data/synthetic/gaps_rows_s7/parcel.geojson \
+  --mode auto --out data/work/gaps_rows_s7
+uv run agridrone bench gaps --preset gaps_rows --seeds 1..20 --jobs 4 --check
+uv run agridrone bench gaps --preset gaps_dense --seeds 1..20 --jobs 4 --check
 ```
 
 Testele și lint-ul se pot rula și direct:

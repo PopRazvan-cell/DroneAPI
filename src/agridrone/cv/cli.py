@@ -96,24 +96,74 @@ def analyze_water_command(
     typer.echo(json.dumps(result.stats, indent=2, ensure_ascii=False))
 
 
+@analyze_app.command("gaps")
+def analyze_gaps_command(
+    ortho: Annotated[Path, typer.Option("--ortho", exists=True, help="Orthophoto COG/GeoTIFF.")],
+    parcel: Annotated[Path, typer.Option("--parcel", exists=True, help="Parcel GeoJSON (WGS84).")],
+    out: Annotated[Path, typer.Option("--out", help="Output directory.")],
+    mode: Annotated[str, typer.Option("--mode", help="auto, rows or dense.")] = "auto",
+    params_file: Annotated[
+        Path | None, typer.Option("--params", exists=True, help="JSON/YAML parameter overrides.")
+    ] = None,
+) -> None:
+    """Run the crop-gap baseline on an orthophoto."""
+    from agridrone.cv.common.base import AnalysisInput, AnalysisType
+    from agridrone.cv.eval import detections_to_geojson
+    from agridrone.cv.registry import get_analyzer
+
+    if mode not in {"auto", "rows", "dense"}:
+        raise typer.BadParameter("mode must be auto, rows or dense")
+    try:
+        params = _load_params(params_file)
+        params["mode"] = mode
+        out_dir = Path(out)
+        result = get_analyzer(AnalysisType.GAPS).run(
+            AnalysisInput(
+                ortho_path=Path(ortho),
+                parcel_geom_utm=_parcel_geometry_utm(parcel),
+                params=params,
+            ),
+            out_dir,
+        )
+        (out_dir / "stats.json").write_text(
+            json.dumps(result.stats, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+        detections_to_geojson(result.detections, out_dir / "detections.geojson")
+    except typer.Exit:
+        raise
+    except Exception as exc:
+        typer.echo(f"Gap analysis failed: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    typer.echo(f"Mask: {result.mask_path}")
+    typer.echo(json.dumps(result.stats, indent=2, ensure_ascii=False))
+
+
 def eval_command(
     pred: Annotated[Path, typer.Option("--pred", exists=True, help="Predicted mask COG.")],
     truth: Annotated[Path, typer.Option("--truth", exists=True, help="Ground-truth mask COG.")],
     out_dir: Annotated[
         Path | None, typer.Option("--out-dir", help="Directory for eval.json/errors.png.")
     ] = None,
+    class_code: Annotated[
+        int, typer.Option("--class-code", help="Class code to evaluate (3=water, 6=gap).")
+    ] = 3,
 ) -> None:
     """Evaluate a predicted mask against a truth mask."""
     from agridrone.cv.eval import evaluate_files
 
     try:
-        report = evaluate_files(Path(pred), Path(truth), out_dir=Path(out_dir) if out_dir else None)
+        report = evaluate_files(
+            Path(pred),
+            Path(truth),
+            out_dir=Path(out_dir) if out_dir else None,
+            class_code=class_code,
+        )
     except Exception as exc:
         typer.echo(f"Evaluation failed: {exc}", err=True)
         raise typer.Exit(code=1) from exc
     typer.echo(
-        f"water: IoU={report['iou']:.4f} precision={report['precision']:.4f} "
-        f"recall={report['recall']:.4f} area_error={report['water_area_rel_error']:.4f}"
+        f"{report['class_name']}: IoU={report['iou']:.4f} precision={report['precision']:.4f} "
+        f"recall={report['recall']:.4f} area_error={report['area_rel_error']:.4f}"
     )
     typer.echo(f"Wrote {report['artifacts']['eval_json']} and {report['artifacts']['errors_png']}")
 
@@ -214,6 +264,166 @@ def _bench_water(
         },
     }
     return summary
+
+
+def _bench_gaps_one(args: tuple[str, int, str | None]) -> dict[str, Any]:
+    preset, seed, work_dir = args
+
+    import numpy as np
+    import rasterio
+    from rasterio.features import rasterize
+    from shapely.geometry import mapping, shape
+
+    from agridrone.cv.common.base import AnalysisInput, AnalysisType
+    from agridrone.cv.eval import evaluate_gap_mask, rasterize_gap_truth
+    from agridrone.cv.registry import get_analyzer
+    from agridrone.geo.crs import to_utm
+    from agridrone.geo.grid import make_grid
+    from agridrone.mock.synthetic.scene import generate_scene
+
+    root = Path(work_dir) if work_dir else Path(tempfile.mkdtemp(prefix="agridrone-gaps-bench-"))
+    scene_dir = root / f"{preset}_s{seed}"
+    if not (scene_dir / "orthophoto.cog.tif").is_file():
+        generate_scene(preset, seed, scene_dir, overwrite=True)
+    scene_json = json.loads((scene_dir / "scene.json").read_text(encoding="utf-8"))
+    parcel_payload = json.loads((scene_dir / "parcel.geojson").read_text(encoding="utf-8"))
+    geometry = to_utm(shape(parcel_payload["features"][0]["geometry"]))
+    out_dir = root / f"out_{preset}_s{seed}"
+    result = get_analyzer(AnalysisType.GAPS).run(
+        AnalysisInput(
+            ortho_path=scene_dir / "orthophoto.cog.tif",
+            parcel_geom_utm=geometry,
+            params={"mode": "auto", "write_debug": False},
+        ),
+        out_dir,
+    )
+    with rasterio.open(result.mask_path) as pred_ds:
+        pred_mask = pred_ds.read(1)
+        transform = pred_ds.transform
+        crs = pred_ds.crs
+    truth_mask = rasterize_gap_truth(scene_dir / "truth_gaps.geojson", result.mask_path)
+    metrics = evaluate_gap_mask(pred_mask, truth_mask)
+    expected_rows = preset == "gaps_rows"
+    selected_rows = result.stats.get("selected_rows", 0.0) >= 0.5
+    item: dict[str, Any] = {
+        **metrics,
+        "mode_correct": bool(selected_rows == expected_rows),
+        "selected_rows": bool(selected_rows),
+    }
+    if preset == "gaps_rows":
+        truth_angle = float(scene_json.get("row_angle_deg") or 0.0)
+        truth_spacing = float(scene_json.get("row_spacing_m") or 0.0)
+        angle = float(result.stats.get("row_angle_deg", 0.0))
+        spacing = float(result.stats.get("row_spacing_m", 0.0))
+        item["angle_error_deg"] = abs((angle - truth_angle + 90.0) % 180.0 - 90.0)
+        item["spacing_rel_error"] = abs(spacing - truth_spacing) / truth_spacing if truth_spacing > 0 else 0.0
+    else:
+        grid = make_grid(geometry, 2.0, crs=crs.to_string() if crs else "EPSG:32635")
+        ids = rasterize(
+            [(mapping(g), i + 1) for i, g in enumerate(grid.geometry)],
+            out_shape=pred_mask.shape,
+            transform=transform,
+            fill=0,
+            dtype="int32",
+        )
+        valid = pred_mask > 0
+        counts = np.bincount(ids[valid].ravel(), minlength=len(grid) + 1)[1:]
+        pred_counts = np.bincount(ids[valid & (pred_mask == 6)].ravel(), minlength=len(grid) + 1)[1:]
+        truth_counts = np.bincount(ids[valid & truth_mask].ravel(), minlength=len(grid) + 1)[1:]
+        pred_cells = np.divide(pred_counts, np.maximum(counts, 1)) >= 0.5
+        truth_cells = np.divide(truth_counts, np.maximum(counts, 1)) >= 0.5
+        union = int((pred_cells | truth_cells).sum())
+        item["grid_iou"] = float((pred_cells & truth_cells).sum() / union) if union else 1.0
+    return {
+        "preset": preset,
+        "seed": seed,
+        "metrics": item,
+        "stats": result.stats,
+    }
+
+
+def _bench_gaps(
+    preset: str,
+    seeds: list[int],
+    *,
+    jobs: int,
+    work_dir: Path | None,
+) -> dict[str, Any]:
+    values = [(preset, seed, str(work_dir) if work_dir else None) for seed in seeds]
+    if jobs <= 1:
+        rows = [_bench_gaps_one(value) for value in values]
+    else:
+        with ProcessPoolExecutor(max_workers=jobs) as executor:
+            rows = list(executor.map(_bench_gaps_one, values))
+    keys = ["iou", "precision", "recall", "gap_pct_rel_error", "mode_correct"]
+    if preset == "gaps_rows":
+        keys.extend(["angle_error_deg", "spacing_rel_error"])
+    else:
+        keys.append("grid_iou")
+    summary: dict[str, Any] = {"preset": preset, "seeds": seeds, "runs": rows, "mean": {}, "std": {}}
+    for key in keys:
+        values_for_key = [float(run["metrics"].get(key, 0.0)) for run in rows]
+        mean = sum(values_for_key) / len(values_for_key) if values_for_key else 0.0
+        variance = (
+            sum((value - mean) ** 2 for value in values_for_key) / len(values_for_key)
+            if values_for_key
+            else 0.0
+        )
+        summary["mean"][key] = mean
+        summary["std"][key] = variance**0.5
+    return summary
+
+
+@bench_app.command("gaps")
+def bench_gaps_command(
+    preset: Annotated[str, typer.Option("--preset", help="gaps_rows or gaps_dense.")] = "gaps_rows",
+    seeds: Annotated[str, typer.Option("--seeds", help="Range like 1..20, comma list, or count.")] = "1..20",
+    jobs: Annotated[int, typer.Option("--jobs", min=1, help="Parallel scene workers.")] = 1,
+    work_dir: Annotated[
+        Path | None, typer.Option("--work-dir", help="Persist generated scenes here.")
+    ] = None,
+    out: Annotated[Path | None, typer.Option("--out", help="Write benchmark summary JSON.")] = None,
+    check: Annotated[bool, typer.Option("--check", help="Fail if acceptance thresholds are missed.")] = False,
+) -> None:
+    """Run the gaps baseline on synthetic seeds and report mean/std metrics."""
+    if preset not in {"gaps_rows", "gaps_dense"}:
+        raise typer.BadParameter("preset must be gaps_rows or gaps_dense")
+    seed_list = _parse_seeds(seeds)
+    if work_dir is not None:
+        Path(work_dir).mkdir(parents=True, exist_ok=True)
+    summary = _bench_gaps(
+        preset,
+        seed_list,
+        jobs=jobs,
+        work_dir=Path(work_dir) if work_dir else None,
+    )
+    if out is not None:
+        Path(out).parent.mkdir(parents=True, exist_ok=True)
+        Path(out).write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    mean = summary["mean"]
+    std = summary["std"]
+    typer.echo(
+        f"{preset} ({len(seed_list)} seeds): IoU={mean['iou']:.4f}±{std['iou']:.4f} "
+        f"recall={mean['recall']:.4f} gap_err={mean['gap_pct_rel_error']:.4f} "
+        f"mode_ok={mean['mode_correct']:.2f}"
+    )
+    if check:
+        if mean["mode_correct"] < 1.0:
+            typer.echo("Acceptance failed: auto mode did not choose the expected detector", err=True)
+            raise typer.Exit(code=1)
+        if preset == "gaps_rows":
+            if mean["angle_error_deg"] > 1.0:
+                typer.echo("Acceptance failed: row angle error > 1 degree", err=True)
+                raise typer.Exit(code=1)
+            if mean["spacing_rel_error"] > 0.05:
+                typer.echo("Acceptance failed: row spacing error > 5%", err=True)
+                raise typer.Exit(code=1)
+            if mean["recall"] < 0.85 or mean["gap_pct_rel_error"] > 0.15:
+                typer.echo("Acceptance failed: row gap recall/area threshold", err=True)
+                raise typer.Exit(code=1)
+        elif mean["grid_iou"] < 0.70:
+            typer.echo("Acceptance failed: dense grid IoU < 0.70", err=True)
+            raise typer.Exit(code=1)
 
 
 @bench_app.command("water")

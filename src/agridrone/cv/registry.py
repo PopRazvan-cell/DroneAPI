@@ -10,6 +10,7 @@ from agridrone.cv.common.base import AnalysisType, Analyzer
 
 _REGISTRY: dict[tuple[AnalysisType, str], tuple[str, str]] = {
     (AnalysisType.WATER, "baseline"): ("agridrone.cv.water.baseline", "WaterBaselineAnalyzer"),
+    (AnalysisType.GAPS, "baseline"): ("agridrone.cv.gaps.analyzer", "GapsBaselineAnalyzer"),
 }
 
 

@@ -147,11 +147,17 @@ def _draw_rows(
     for row_index, u_center, length, half_width in gap_specs:
         v = (row_index - (n_rows - 1) / 2.0) * preset.row_spacing_m
         corners = []
-        for u in (u_center - length / 2.0, u_center + length / 2.0):
-            for offset in (-half_width, half_width):
-                x = geo.center_x + u * float(direction[0]) + (v + offset) * float(normal[0])
-                y = geo.center_y + u * float(direction[1]) + (v + offset) * float(normal[1])
-                corners.append(utm_to_pixel(geo, x, y))
+        # Walk the four corners in perimeter order (not a self-intersecting
+        # bow-tie: lower-left, lower-right, upper-right, upper-left).
+        for u, offset in (
+            (u_center - length / 2.0, -half_width),
+            (u_center + length / 2.0, -half_width),
+            (u_center + length / 2.0, half_width),
+            (u_center - length / 2.0, half_width),
+        ):
+            x = geo.center_x + u * float(direction[0]) + (v + offset) * float(normal[0])
+            y = geo.center_y + u * float(direction[1]) + (v + offset) * float(normal[1])
+            corners.append(utm_to_pixel(geo, x, y))
         gaps_draw.polygon(corners, fill=255)
 
     large_polygon = parcel_polygon.buffer(-4.0) if parcel_polygon.area > 80 else parcel_polygon
@@ -177,7 +183,9 @@ def _dense_vegetation(
 ) -> tuple[np.ndarray, float | None]:
     height, width = geo.height_px, geo.width_px
     density = fractal_noise((height, width), rng, base=(16, 16), octaves=5)
-    threshold = float(rng.uniform(0.35, 0.48))
+    # Dense crop: almost continuous cover with a few gaps/rare patches.  The
+    # threshold is deliberately low; explicit gaps are drawn below.
+    threshold = float(rng.uniform(0.05, 0.12))
     vegetation = parcel_mask & (density > threshold)
     for _ in range(int(rng.integers(5, 11))):
         center = sample_point_inside(parcel_polygon, rng)

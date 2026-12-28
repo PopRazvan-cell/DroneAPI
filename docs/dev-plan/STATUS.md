@@ -1,7 +1,7 @@
 # Starea implementării
 
-**Ultima actualizare:** 2026-12-26
-**Pas curent:** **07 — CV A: detecție apă** (benchmark sintetic trecut; validare pe ortomozaic real rămasă)
+**Ultima actualizare:** 2026-12-28
+**Pas curent:** **08 — CV B: goluri în cultură** (implementat și benchmark-uit; următorul pas 09)
 
 Se bifează un pas numai după ce criteriile lui de acceptanță sunt îndeplinite. După fiecare pas:
 commit + push, apoi actualizarea acestui fișier.
@@ -15,7 +15,7 @@ commit + push, apoi actualizarea acestui fișier.
 | 05 | [Fotogrametrie](05-photogrammetry.md) | ✅ Completat |
 | 06 | [Procesare geo](06-geo-processing.md) | ✅ Completat |
 | 07 | [CV A: detecție apă](07-cv-water-baseline.md) | 🔧 Implementat; benchmark sintetic trecut; validare reală rămasă |
-| 08 | [CV B: goluri în cultură](08-cv-gaps-baseline.md) | ☐ |
+| 08 | [CV B: goluri în cultură](08-cv-gaps-baseline.md) | ✅ Completat (benchmark sintetic) |
 | 09 | [ML: antrenare modele](09-ml-training.md) | ☐ |
 | 10 | [Orchestrare pipeline](10-pipeline-orchestration.md) | ☐ |
 | 11 | [API rezultate](11-results-api.md) | ☐ |
@@ -69,6 +69,16 @@ commit + push, apoi actualizarea acestui fișier.
   Testat și pe o fotografie reală DJI Mini 2 cu iaz (fără georeferențiere): 11.459 px apă
   detectați, fără false pozitive mari; validarea pe ortomozaic DroneDeploy georeferențiat
   rămâne de făcut.
+- **Pasul 08:** `cv/gaps/` cu `vegetation.py` (ExG/cromaticitate + Otsu, separare cultură
+  verde/buruieni), `dense.py` (grilă 2 m, prag absolut/relativ la mediană), `rows.py` (FFT 2D
+  pentru unghi/pas + rafinare prin proiecție, profil pe bandă de ±10 cm, agregare poligoane)
+  și `auto.py`; comenzi `analyze gaps` și `bench gaps`, evaluare generică pe clasa `gap`.
+  Pe 20 de seed-uri: `gaps_rows` IoU=0,9275±0,0252, recall=0,9571±0,0113 (0,9573 pe goluri
+  >1 m), eroare unghi 0,011°, eroare `gap_pct` 2,15%±2,33%; `gaps_dense` IoU pe grilă
+  0,9802±0,0323 (pixel 0,7091±0,0305), eroare `gap_pct` 4,98%±3,28%; `auto` corect 40/40.
+  Teste dedicate pentru umbre, buruieni în gol, FFT, dense și evaluare. La validare s-au
+  corectat două erori în generatorul sintetic (`gaps_dense` avea doar ~60% vegetație;
+  dreptunghiurile `gaps_rows` erau desenate „bow-tie”), documentate în `08-cv-gaps-baseline.md`.
 - **Baza de date:** MySQL 8.0.44 (InnoDB, `utf8mb4`) rulează în containerul existent de pe host;
   compose-ul nu pornește un MySQL. Conexiunea se configurează prin `MYSQL_HOST`/`MYSQL_PORT`/
   `MYSQL_DATABASE`/`MYSQL_USER`/`MYSQL_PASSWORD`. Geometriile sunt GeoJSON (EPSG:4326, lon/lat)

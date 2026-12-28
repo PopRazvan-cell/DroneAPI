@@ -4,16 +4,17 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import rasterio
 from PIL import Image
 from rasterio.enums import Resampling
 from rasterio.warp import reproject
-from shapely.geometry import mapping
+from shapely.geometry import mapping, shape
 
 from agridrone.core.classes import CLASS_NAMES, ClassCode
+from agridrone.geo.crs import transform_geometry
 
 
 def evaluate_masks(
@@ -118,7 +119,11 @@ def evaluate_files(
     truth_path = Path(truth_path)
     pred, truth, pixel_area = load_aligned_masks(pred_path, truth_path)
     metrics = evaluate_masks(pred, truth)
-    water = metrics["water"] or {}
+    try:
+        selected_name = CLASS_NAMES.get(ClassCode(class_code), str(class_code))
+    except ValueError:
+        selected_name = str(class_code)
+    selected = metrics["classes"].get(selected_name) or {}
     pred_count = int(np.count_nonzero(pred == class_code))
     truth_count = int(np.count_nonzero(truth == class_code))
     rel_error = (
@@ -132,19 +137,71 @@ def evaluate_files(
         "pred": str(pred_path),
         "truth": str(truth_path),
         "class_code": class_code,
-        "iou": float(water.get("iou", 0.0)),
-        "precision": float(water.get("precision", 0.0)),
-        "recall": float(water.get("recall", 0.0)),
-        "water_area_rel_error": float(rel_error),
-        "water_area_pred_m2": float(pred_count * pixel_area),
-        "water_area_truth_m2": float(truth_count * pixel_area),
+        "class_name": selected_name,
+        "iou": float(selected.get("iou", 0.0)),
+        "precision": float(selected.get("precision", 0.0)),
+        "recall": float(selected.get("recall", 0.0)),
+        "area_rel_error": float(rel_error),
+        "area_pred_m2": float(pred_count * pixel_area),
+        "area_truth_m2": float(truth_count * pixel_area),
         "pixel_area_m2": float(pixel_area),
         "metrics": metrics,
         "artifacts": {"eval_json": str(eval_json), "errors_png": str(errors_png)},
     }
+    if class_code == int(ClassCode.WATER):
+        result["water_area_rel_error"] = float(rel_error)
+        result["water_area_pred_m2"] = float(pred_count * pixel_area)
+        result["water_area_truth_m2"] = float(truth_count * pixel_area)
     eval_json.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     _write_errors_png(errors_png, pred, truth, class_code)
     return result
+
+
+def rasterize_gap_truth(truth_gaps_path: Path, reference_path: Path) -> np.ndarray:
+    """Rasterize WGS84 truth_gaps.geojson onto the prediction mask grid."""
+    from rasterio.features import rasterize
+
+    payload = json.loads(Path(truth_gaps_path).read_text(encoding="utf-8"))
+    with rasterio.open(reference_path) as reference:
+        if reference.crs is None:
+            raise ValueError(f"Reference mask has no CRS: {reference_path}")
+        shapes: list[tuple[dict[str, Any], int]] = []
+        for feature in payload.get("features", []):
+            geometry = shape(feature["geometry"])
+            geometry = transform_geometry(geometry, "EPSG:4326", reference.crs)
+            shapes.append((mapping(geometry), 1))
+        return cast(
+            np.ndarray,
+            rasterize(
+                shapes,
+                out_shape=(reference.height, reference.width),
+                transform=reference.transform,
+                fill=0,
+                dtype="uint8",
+            ).astype(bool),
+        )
+
+
+def evaluate_gap_mask(pred_mask: np.ndarray, truth_mask: np.ndarray) -> dict[str, float]:
+    """Binary gap metrics and relative gap-area error."""
+    pred = np.asarray(pred_mask) == 6
+    truth = np.asarray(truth_mask, dtype=bool)
+    valid = np.asarray(pred_mask) > 0
+    tp = int(np.count_nonzero(pred & truth))
+    fp = int(np.count_nonzero(pred & ~truth))
+    fn = int(np.count_nonzero(~pred & truth))
+    union = tp + fp + fn
+    valid_pixels = max(int(valid.sum()), 1)
+    pred_pct = pred.sum() / valid_pixels * 100.0
+    truth_pct = truth.sum() / valid_pixels * 100.0
+    return {
+        "iou": float(tp / union) if union else 1.0,
+        "precision": float(tp / (tp + fp)) if (tp + fp) else 1.0,
+        "recall": float(tp / (tp + fn)) if (tp + fn) else 1.0,
+        "gap_pct_rel_error": float(abs(pred_pct - truth_pct) / truth_pct) if truth_pct else 0.0,
+        "pred_gap_pct": float(pred_pct),
+        "truth_gap_pct": float(truth_pct),
+    }
 
 
 def detections_to_geojson(detections: Any, path: Path) -> Path:

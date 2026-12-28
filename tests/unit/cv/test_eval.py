@@ -71,3 +71,18 @@ def test_evaluate_files_writes_json_and_overlay(tmp_path: Path) -> None:
     # False positive pixels are red, true positives are light.
     assert tuple(image[8, 2]) == (255, 40, 40)
     assert tuple(image[3, 3]) == (225, 225, 225)
+
+
+def test_evaluate_files_supports_gap_class(tmp_path: Path) -> None:
+    truth = np.full((10, 10), 2, dtype=np.uint8)
+    truth[2:5, 2:5] = 6
+    pred = truth.copy()
+    pred[5, 2] = 6  # one false positive gap pixel
+    truth_path = _write_mask(tmp_path / "truth_gap.tif", truth)
+    pred_path = _write_mask(tmp_path / "pred_gap.tif", pred)
+    report = evaluate_files(pred_path, truth_path, out_dir=tmp_path / "gap_eval", class_code=6)
+    assert report["class_name"] == "gap"
+    assert report["iou"] == 9 / 10
+    assert report["area_rel_error"] == 1 / 9
+    assert "water_area_rel_error" not in report
+    assert json.loads((tmp_path / "gap_eval" / "eval.json").read_text())["class_code"] == 6
