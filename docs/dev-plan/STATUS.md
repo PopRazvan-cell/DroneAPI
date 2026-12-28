@@ -1,7 +1,7 @@
 # Starea implementării
 
 **Ultima actualizare:** 2026-12-28
-**Pas curent:** **08 — CV B: goluri în cultură** (implementat și benchmark-uit; următorul pas 09)
+**Pas curent:** **09 — ML: modele de segmentare** (Pas 1 implementat; antrenarea așteaptă confirmarea exemplelor)
 
 Se bifează un pas numai după ce criteriile lui de acceptanță sunt îndeplinite. După fiecare pas:
 commit + push, apoi actualizarea acestui fișier.
@@ -16,7 +16,7 @@ commit + push, apoi actualizarea acestui fișier.
 | 06 | [Procesare geo](06-geo-processing.md) | ✅ Completat |
 | 07 | [CV A: detecție apă](07-cv-water-baseline.md) | 🔧 Implementat; benchmark sintetic trecut; validare reală rămasă |
 | 08 | [CV B: goluri în cultură](08-cv-gaps-baseline.md) | ✅ Completat (benchmark sintetic) |
-| 09 | [ML: antrenare modele](09-ml-training.md) | ☐ |
+| 09 | [ML: antrenare modele](09-ml-training.md) | 🔧 Pas 1: date + manifest + QA; antrenare în așteptare |
 | 10 | [Orchestrare pipeline](10-pipeline-orchestration.md) | ☐ |
 | 11 | [API rezultate](11-results-api.md) | ☐ |
 | 12 | Frontend (`agridrone-web`) | ➖ Alt repo |
@@ -79,6 +79,15 @@ commit + push, apoi actualizarea acestui fișier.
   Teste dedicate pentru umbre, buruieni în gol, FFT, dense și evaluare. La validare s-au
   corectat două erori în generatorul sintetic (`gaps_dense` avea doar ~60% vegetație;
   dreptunghiurile `gaps_rows` erau desenate „bow-tie”), documentate în `08-cv-gaps-baseline.md`.
+- **Pasul 09, Pas 1 (2026-12-28):** proiect `ml/` cu `uv.lock`, convertoare comune 512×512
+  pentru `synthetic`, `dronedeploy` și `agriculture_vision`, `manifest.parquet` cu sursă/scenă/
+  split/GSD/clase și metadate de licență, plus mozaicul QA cu 20 tile-uri (`docs/ml/tile_examples.jpg`).
+  Demo-ul local are 227 tile-uri din 4 scene sintetice (split-uri pe scenă; fără scurgere).
+  Licențe verificate pe web: `synthetic` intern; DroneDeploy **fără licență explicită** (repo
+  arhivat, fără LICENSE, link Dropbox 403; permisiune necesară); Agriculture-Vision
+  **non-comercial, fără redistribuire**; ODM Brighton Beach BSD-2-Clause dar fără etichete pixel.
+  DroneDeploy și Agriculture-Vision nu au fost descărcate; Pașii 2–4 rămân în așteptare după
+  confirmarea exemplelor.
 - **Baza de date:** MySQL 8.0.44 (InnoDB, `utf8mb4`) rulează în containerul existent de pe host;
   compose-ul nu pornește un MySQL. Conexiunea se configurează prin `MYSQL_HOST`/`MYSQL_PORT`/
   `MYSQL_DATABASE`/`MYSQL_USER`/`MYSQL_PASSWORD`. Geometriile sunt GeoJSON (EPSG:4326, lon/lat)

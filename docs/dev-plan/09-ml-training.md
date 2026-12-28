@@ -7,6 +7,13 @@
 | **Model AI** | Design și debugging antrenare: **mare** (eventual cel mai mare disponibil) · Scripturi de date și configuri: **mediu** · Review: **mare** |
 | **Durată** | 2–3 săptămâni (în mare parte rulări) |
 
+> **Stare (2026-12-28):** Pas 1 implementat: proiect `ml/` separat, convertoare pentru sintetic,
+> DroneDeploy și Agriculture-Vision, `manifest.parquet` cu licențe verificate, testele
+> `ml/tests/` și mozaicul QA `docs/ml/tile_examples.jpg` (20 tile-uri sintetice cu masca
+> suprapusă). Pașii 2–4 (antrenare/comparație/export) nu sunt porniți până la confirmarea
+> exemplelor. DroneDeploy nu are licență explicită (link sample 403), iar Agriculture-Vision
+> este non-comercial/fără redistribuire; nu au fost descărcate în workspace.
+
 ## Strategie de date (fără dronă)
 
 | Sursă | Rol |

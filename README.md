@@ -116,6 +116,13 @@ uv run agridrone analyze gaps \
   --mode auto --out data/work/gaps_rows_s7
 uv run agridrone bench gaps --preset gaps_rows --seeds 1..20 --jobs 4 --check
 uv run agridrone bench gaps --preset gaps_dense --seeds 1..20 --jobs 4 --check
+
+# pasul 09 — proiect ML separat: conversie date, manifest, mozaic QA (vezi ml/README.md)
+uv sync --project ml --group dev
+uv run --project ml python -m ml.data.cli convert-synthetic \
+  --data-dir data/synthetic --out data/ml/synthetic --overwrite
+uv run --project ml python -m ml.data.cli visualize \
+  --dataset data/ml/synthetic --out docs/ml/tile_examples.jpg --count 20 --seed 42
 ```
 
 Testele și lint-ul se pot rula și direct:

@@ -86,8 +86,10 @@ DATASETS: dict[str, DatasetSpec] = {
         commercial_use="unknown",
         approx_size_mb=None,
         notes=(
-            "RGB/elevation/label scenes with water and vegetation classes. The repository "
-            "contains a Dropbox sample link, but no clear data licence was found; keep it manual."
+            "RGB/elevation/label scenes with water and vegetation classes. Verified 2026-12-28: "
+            "repository is archived (2022-11-09), has no LICENSE file, and the README/blog state no "
+            "data licence; the Dropbox sample URL returned HTTP 403. Obtain written permission from "
+            "DroneDeploy before use/redistribution; keep manual."
         ),
     ),
     "weedmap": DatasetSpec(
