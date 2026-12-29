@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import piexif
+import pytest
 
 from agridrone.mock.photos import generate_photos
 from agridrone.mock.synthetic.scene import generate_scene
@@ -45,3 +46,35 @@ def test_photos_have_exif_gps(tmp_path: Path) -> None:
     assert zeroth[piexif.ImageIFD.Model] == b"FC7303"
     assert exif["Exif"][piexif.ExifIFD.DateTimeOriginal]
     assert exif["Exif"][piexif.ExifIFD.FocalLength] == (449, 100)
+
+
+def test_photos_from_plan_use_real_mission_points(tmp_path: Path) -> None:
+    import json
+
+    from agridrone.mission.grid import plan_grid
+    from agridrone.mock.photos import generate_photos_from_plan
+
+    scene = generate_scene("tiny", 6, tmp_path / "scene", overwrite=True)
+    parcel_payload = json.loads(scene.files["parcel"].read_text(encoding="utf-8"))
+    plan = plan_grid(
+        parcel_payload["features"][0]["geometry"],
+        {"altitude_m": 50.0, "front_overlap": 0.70, "side_overlap": 0.75},
+        parcel_id="tiny-parcel",
+        name="Tiny plan",
+    )
+    payload = plan.signed_payload(mission_id="00000000-0000-0000-0000-000000000001")
+    plan_path = tmp_path / "mission.json"
+    plan_path.write_text(json.dumps(payload), encoding="utf-8")
+
+    result = generate_photos_from_plan(scene.out_dir, plan_path, max_photos=1)
+    assert result.count == 1
+    photos = sorted(result.out_dir.glob("*.jpg"))
+    assert len(photos) == 1
+    exif = piexif.load(str(photos[0]))
+    gps = exif["GPS"]
+    latitude = _dms_to_degrees(gps[piexif.GPSIFD.GPSLatitude], gps[piexif.GPSIFD.GPSLatitudeRef])
+    longitude = _dms_to_degrees(gps[piexif.GPSIFD.GPSLongitude], gps[piexif.GPSIFD.GPSLongitudeRef])
+    first = payload["photo_points"][0]
+    assert latitude == pytest.approx(first["lat"], abs=1e-4)
+    assert longitude == pytest.approx(first["lon"], abs=1e-4)
+    assert _rational(gps[piexif.GPSIFD.GPSAltitude]) == pytest.approx(50.0, abs=0.01)

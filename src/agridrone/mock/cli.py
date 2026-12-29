@@ -188,9 +188,13 @@ def seed_db_command(
 @mock_app.command("photos")
 def photos_command(
     scene: Annotated[
-        Path,
+        Path | None,
         typer.Option("--scene", exists=True, file_okay=False, help="Synthetic scene directory."),
-    ],
+    ] = None,
+    plan: Annotated[
+        Path | None,
+        typer.Option("--plan", exists=True, help="Mission JSON; uses its real photo points."),
+    ] = None,
     out: Annotated[
         Path | None,
         typer.Option("--out", help="Photo output directory; defaults to <scene>/photos."),
@@ -213,14 +217,30 @@ def photos_command(
     ] = None,
 ) -> None:
     """Cut a synthetic orthophoto into JPEGs with GPS EXIF."""
-    from agridrone.mock.photos import generate_photos
-
-    result = generate_photos(
-        scene,
-        out_dir=out,
-        altitude_m=altitude,
-        overlap_forward=overlap_forward,
-        overlap_side=overlap_side,
-        max_photos=max_photos,
+    from agridrone.mock.photos import (
+        find_scene_for_plan,
+        generate_photos,
+        generate_photos_from_plan,
     )
+
+    if plan is not None:
+        scene_dir = scene or find_scene_for_plan(plan)
+        result = generate_photos_from_plan(
+            scene_dir,
+            plan,
+            out_dir=out,
+            max_photos=max_photos,
+        )
+    else:
+        if scene is None:
+            typer.echo("Either --scene or --plan is required", err=True)
+            raise typer.Exit(code=2)
+        result = generate_photos(
+            scene,
+            out_dir=out,
+            altitude_m=altitude,
+            overlap_forward=overlap_forward,
+            overlap_side=overlap_side,
+            max_photos=max_photos,
+        )
     typer.echo(f"Wrote {result.count} photos to {result.out_dir} (GSD {result.gsd_m * 100:.2f} cm)")

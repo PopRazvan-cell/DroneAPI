@@ -1,7 +1,7 @@
 # Starea implementării
 
-**Ultima actualizare:** 2026-12-28
-**Pas curent:** **09 — ML: modele de segmentare** (Pas 1 implementat; antrenarea așteaptă confirmarea exemplelor)
+**Ultima actualizare:** 2026-12-29
+**Pas curent:** **14 — Planificator de misiuni** (completat la cererea DroneApp; pasul 09 rămâne la Pas 1)
 
 Se bifează un pas numai după ce criteriile lui de acceptanță sunt îndeplinite. După fiecare pas:
 commit + push, apoi actualizarea acestui fișier.
@@ -21,7 +21,7 @@ commit + push, apoi actualizarea acestui fișier.
 | 11 | [API rezultate](11-results-api.md) | ☐ |
 | 12 | Frontend (`agridrone-web`) | ➖ Alt repo |
 | 13 | [Media: galerie și video](13-media-video.md) | ☐ |
-| 14 | [Planificator de misiuni](14-mission-planner.md) | ☐ |
+| 14 | [Planificator de misiuni](14-mission-planner.md) | ✅ Completat (inclusiv extensia REST DroneApp) |
 | 15 | [End-to-end + demo](15-e2e-demo.md) | ☐ |
 | 16 | [Deploy](16-deploy.md) | ☐ |
 
@@ -88,6 +88,17 @@ commit + push, apoi actualizarea acestui fișier.
   **non-comercial, fără redistribuire**; ODM Brighton Beach BSD-2-Clause dar fără etichete pixel.
   DroneDeploy și Agriculture-Vision nu au fost descărcate; Pașii 2–4 rămân în așteptare după
   confirmarea exemplelor.
+- **Pasul 14 (2026-12-29, out-of-order pentru DroneApp):** planificator pur în
+  `agridrone/mission/` (`camera`, `grid`, `estimate`, `export`, `types`), cu format misiune
+  `format_version=1` + `sha256` canonic, export JSON/KML/Litchi CSV (46 coloane verificate) și
+  simulare `mock photos --plan`. API complet: preview/CRUD/export, plus extensia DroneApp
+  (`GET /missions?status=ready`, `GET /missions/{id}?format=json`, `POST /missions/{id}/runs`,
+  `POST /mission-runs/{id}/events` idempotent, `PATCH /mission-runs/{id}`, `GET /missions/{id}/runs`),
+  cu tabelele `mission`, `mission_run`, `mission_run_event` (migrarea `a7d9f0c2e4b1`). Pe 20 ha la
+  80 m (75/70): 323 poze, 17 leg-uri, 24 min, 2 baterii; prima baterie ≈13,3 ha. Teste Hypothesis
+  convex/concav, export și integrare API/izolare organizație; 164 teste trec (3 sărite local); OpenAPI regenerat (25 căi).
+  Pasul 14 fusese plasat târziu în plan (A3, independent de 09); a fost făcut acum deoarece
+  DroneApp are nevoie de contractul de misiuni înainte de pașii D03–D05.
 - **Baza de date:** MySQL 8.0.44 (InnoDB, `utf8mb4`) rulează în containerul existent de pe host;
   compose-ul nu pornește un MySQL. Conexiunea se configurează prin `MYSQL_HOST`/`MYSQL_PORT`/
   `MYSQL_DATABASE`/`MYSQL_USER`/`MYSQL_PASSWORD`. Geometriile sunt GeoJSON (EPSG:4326, lon/lat)

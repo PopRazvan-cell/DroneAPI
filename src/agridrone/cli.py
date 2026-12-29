@@ -11,6 +11,7 @@ import typer
 from agridrone.cv.cli import analyze_app, bench_app, eval_command
 from agridrone.db.cli import db_app
 from agridrone.ingest.cli import ingest_app
+from agridrone.mission.cli import mission_app
 from agridrone.mock.cli import mock_app
 from agridrone.photogrammetry.cli import photogrammetry_app
 
@@ -23,7 +24,6 @@ app = typer.Typer(
     add_completion=False,
 )
 
-mission_app = typer.Typer(help="Plan and export missions (step 14).", no_args_is_help=True)
 
 app.add_typer(mock_app, name="mock")
 app.add_typer(analyze_app, name="analyze")

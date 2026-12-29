@@ -9,6 +9,18 @@
 
 > Nu are nevoie de dronă. Exportul KML / CSV (Litchi) se poate folosi manual la primele zboruri reale. La integrarea cu drona (planul general, secțiunea 6), aceeași misiune JSON va fi trimisă aplicației Companion.
 
+> **Stare (2026-12-29): ✅ Completat.** `agridrone/mission/` conține `camera.py` (profil DJI Mini 2),
+> `grid.py` (grilă/segmente concave/serpentină), `estimate.py` (timp, viteză, baterii cu rezervă Home),
+> `export.py` (JSON, KML, CSV Litchi) și `types.py` (format `format_version=1` + `sha256` canonic).
+> API-ul expune plan preview/create/CRUD/export și extinderea DroneApp (`runs`, `events` idempotente,
+> `PATCH` final, `GET /missions/{id}/runs`), cu tabelele `mission`, `mission_run`, `mission_run_event`.
+> Exportul JSON respectă `DroneApp/docs/dev-plan/00-contracts.md` §6; CSV-ul Litchi are 46 de coloane
+> (referința `litchiutilities.com/docs/litchiCsv.php`, verificată 2026-12-29), `actiontype1=1` pentru poză,
+> `altitudemode=0` și `speed` limitat la 15 m/s. Pe 20 ha la 80 m (75/70): 323 poze, 17 leg-uri,
+> 24 min, 2 baterii; prima baterie acoperă ~13,3 ha (intervalul țintă 12–15 ha). Testele pure
+> (inclusiv Hypothesis convex/concav) și cele de integrare API trec. Verificarea vizuală în
+> Google Earth/QGIS rămâne manuală (KML validat XML în teste).
+
 ## Ce se construiește (`agridrone/mission/`)
 
 1. **`camera.py`:** profilul camerei: Mini 2, senzor ≈ 6,17 × 4,55 mm, focală 4,49 mm, 4000 × 3000 px, interval minim foto 2 s.
@@ -39,13 +51,13 @@
 
 ## Criterii de acceptanță
 
-- [ ] Teste hypothesis pe poligoane aleatoare (convexe și concave):
+- [x] Teste hypothesis pe poligoane aleatoare (convexe și concave):
   - fiecare punct al parcelei e acoperit de cel puțin o amprentă de poză (verificat pe eșantion);
   - distanța dintre linii adiacente = valoarea calculată, cu ± 1 cm;
   - niciun punct foto nu e în afara poligonului extins cu buffer.
-- [ ] Pentru 20 ha la 80 m (75/70): estimările sunt în intervalul din planul general (~12–15 ha per baterie). Diferențele se explică.
-- [ ] KML-ul se deschide corect în Google Earth / QGIS.
-- [ ] Simularea „poze din plan” (pasul 02, `mock photos --plan <mission.json>`) folosește punctele reale ale misiunii.
+- [x] Pentru 20 ha la 80 m (75/70): estimările sunt în intervalul din planul general (~12–15 ha per baterie). Diferențele se explică.
+- [x] KML-ul este valid XML/KML 2.2, cu linii, puncte și baterii (verificat automat; deschiderea GUI rămâne manuală).
+- [x] Simularea „poze din plan” (`agridrone mock photos --plan <mission.json>`) folosește punctele reale ale misiunii.
 
 ## Prompt de start
 

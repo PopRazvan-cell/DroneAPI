@@ -298,3 +298,68 @@ class WeatherEvent(CreatedAtMixin, Base):
     end_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
     precip_mm: Mapped[float] = mapped_column(Float, nullable=False)
     source: Mapped[str] = mapped_column(String(100), nullable=False)
+
+
+class Mission(TimestampMixin, Base):
+    __tablename__ = "mission"
+    __table_args__ = (
+        Index("ix_mission_parcel_id", "parcel_id"),
+        Index("ix_mission_status", "status"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid7)
+    parcel_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("parcel.id", ondelete="CASCADE"), nullable=False
+    )
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    status: Mapped[str] = mapped_column(String(30), nullable=False, default="draft")
+    altitude_m: Mapped[float] = mapped_column(Float, nullable=False)
+    speed_ms: Mapped[float] = mapped_column(Float, nullable=False)
+    gimbal_pitch_deg: Mapped[float] = mapped_column(Float, nullable=False)
+    capture_mode: Mapped[str] = mapped_column(String(20), nullable=False, default="hover")
+    params: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
+    plan: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
+    lines: Mapped[list[dict[str, Any]]] = mapped_column(JSON, nullable=False)
+    sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    estimates: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
+    gsd_cm: Mapped[float] = mapped_column(Float, nullable=False)
+    path_length_m: Mapped[float] = mapped_column(Float, nullable=False)
+
+
+class MissionRun(TimestampMixin, Base):
+    __tablename__ = "mission_run"
+    __table_args__ = (
+        Index("ix_mission_run_mission_id", "mission_id"),
+        Index("ix_mission_run_flight_id", "flight_id"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid7)
+    mission_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("mission.id", ondelete="CASCADE"), nullable=False
+    )
+    flight_id: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("flight.id", ondelete="SET NULL"), nullable=True
+    )
+    pilot: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    status: Mapped[str] = mapped_column(String(30), nullable=False, default="in_progress")
+    started_at: Mapped[datetime] = mapped_column(UTCDateTime, default=_now, nullable=False)
+    ended_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    last_point_index: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+
+class MissionRunEvent(CreatedAtMixin, Base):
+    __tablename__ = "mission_run_event"
+    __table_args__ = (
+        Index("ix_mission_run_event_run_id", "run_id"),
+        UniqueConstraint("event_id", name="uq_mission_run_event_event_id"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid7)
+    run_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("mission_run.id", ondelete="CASCADE"), nullable=False
+    )
+    event_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    event_type: Mapped[str] = mapped_column(String(50), nullable=False)
+    point_index: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    event_time: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)

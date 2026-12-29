@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -10,9 +11,11 @@ import numpy as np
 import piexif
 import rasterio
 from PIL import Image
+from pyproj import Transformer
 from rasterio.enums import Resampling
-from rasterio.windows import from_bounds
+from rasterio.windows import Window, from_bounds
 
+from agridrone.mission.camera import MINI_2
 from agridrone.mock.synthetic.georef import to_wgs84_point
 
 IMAGE_WIDTH = 4000
@@ -139,4 +142,90 @@ def generate_photos(
             if max_photos is not None and count >= max_photos:
                 break
 
+    return PhotoResult(count=count, out_dir=output, gsd_m=photo_gsd)
+
+
+def load_plan_photo_points(plan_path: Path) -> tuple[list[tuple[float, float]], float]:
+    """Read photo points + altitude from a mission JSON (DroneApp format)."""
+    payload = json.loads(Path(plan_path).read_text(encoding="utf-8"))
+    if "photo_points" not in payload:
+        raise ValueError("Mission JSON has no photo_points")
+    points = [(float(point["lon"]), float(point["lat"])) for point in payload["photo_points"]]
+    if not points:
+        raise ValueError("Mission JSON has no photo points")
+    altitude_m = float(payload.get("altitude_m", 80.0))
+    return points, altitude_m
+
+
+def find_scene_for_plan(plan_path: Path, synthetic_root: Path = Path("data/synthetic")) -> Path:
+    """Find a synthetic scene whose parcel contains the mission's first photo point."""
+    from shapely.geometry import Point, shape
+
+    payload = json.loads(Path(plan_path).read_text(encoding="utf-8"))
+    point_payload = payload.get("photo_points", [])
+    if not point_payload:
+        raise ValueError("Mission JSON has no photo points")
+    point = Point(float(point_payload[0]["lon"]), float(point_payload[0]["lat"]))
+    for parcel_path in sorted(Path(synthetic_root).glob("*/parcel.geojson")):
+        parcel_payload = json.loads(parcel_path.read_text(encoding="utf-8"))
+        geometry = parcel_payload["features"][0]["geometry"]
+        if shape(geometry).buffer(0.001).covers(point):
+            return parcel_path.parent
+    raise FileNotFoundError(
+        f"No synthetic scene under {synthetic_root} contains the plan's first photo point"
+    )
+
+
+def generate_photos_from_plan(
+    scene_dir: Path,
+    plan_path: Path,
+    *,
+    out_dir: Path | None = None,
+    max_photos: int | None = None,
+) -> PhotoResult:
+    """Generate mock JPEGs at the exact photo points from a planned mission."""
+    scene_dir = Path(scene_dir)
+    ortho_path = scene_dir / "orthophoto.cog.tif"
+    if not ortho_path.is_file():
+        raise FileNotFoundError(f"Missing orthophoto: {ortho_path}")
+    points, altitude_m = load_plan_photo_points(Path(plan_path))
+    output = Path(out_dir) if out_dir is not None else scene_dir / "photos_from_plan"
+    output.mkdir(parents=True, exist_ok=True)
+    across, along = MINI_2.footprint_m(altitude_m)
+    photo_gsd = MINI_2.gsd_cm(altitude_m) / 100.0
+    timestamp = datetime(2026, 6, 15, 10, 0, 0)
+    count = 0
+    with rasterio.open(ortho_path) as dataset:
+        transformer = Transformer.from_crs("EPSG:4326", dataset.crs or "EPSG:32635", always_xy=True)
+        pixel_x = abs(dataset.transform.a)
+        pixel_y = abs(dataset.transform.e)
+        for lon, lat in points:
+            if max_photos is not None and count >= max_photos:
+                break
+            x, y = transformer.transform(lon, lat)
+            col_f, row_f = (~dataset.transform) @ (x, y)
+            window_w = max(1.0, across / pixel_x)
+            window_h = max(1.0, along / pixel_y)
+            window = Window(
+                col_off=col_f - window_w / 2.0,
+                row_off=row_f - window_h / 2.0,
+                width=window_w,
+                height=window_h,
+            )
+            data = dataset.read(
+                [1, 2, 3],
+                window=window,
+                out_shape=(IMAGE_HEIGHT, IMAGE_WIDTH),
+                boundless=True,
+                fill_value=0,
+                resampling=Resampling.bilinear,
+            )
+            image = Image.fromarray(np.transpose(data, (1, 2, 0)), mode="RGB")
+            path = output / f"DJI_{count + 1:04d}.jpg"
+            image.save(path, format="JPEG", quality=90)
+            piexif.insert(
+                _exif(lat, lon, altitude_m, timestamp + timedelta(seconds=2 * count)),
+                str(path),
+            )
+            count += 1
     return PhotoResult(count=count, out_dir=output, gsd_m=photo_gsd)

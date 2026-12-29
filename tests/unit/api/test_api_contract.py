@@ -20,6 +20,13 @@ EXPECTED_ROUTES = {
     "/api/v1/parcels/{parcel_id}/crops": {"get", "post"},
     "/api/v1/flights": {"get", "post"},
     "/api/v1/flights/{flight_id}": {"get"},
+    "/api/v1/missions": {"get", "post"},
+    "/api/v1/missions/plan": {"post"},
+    "/api/v1/missions/{mission_id}": {"get", "patch", "delete"},
+    "/api/v1/missions/{mission_id}/export": {"get"},
+    "/api/v1/missions/{mission_id}/runs": {"get", "post"},
+    "/api/v1/mission-runs/{run_id}": {"get", "patch"},
+    "/api/v1/mission-runs/{run_id}/events": {"post"},
 }
 
 

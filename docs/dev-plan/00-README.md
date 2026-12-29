@@ -10,7 +10,7 @@ Fazele, Definition of Done și testele de gate: api în [IMPLEMENTATION_PLAN.md]
 
 Codul stă în **două repo-uri**: `agridrone-api` (acesta) și `agridrone-web`. Detalii în [00-contracts.md §2 și §12](00-contracts.md).
 
-Partea de dronă (Companion App, MQTT, control live) **nu intră** în acest plan. Singura excepție e planificatorul de misiuni (pasul 14): e geometrie pură, așa că îl putem face deja.
+Partea de dronă (DroneApp Android, misiuni descărcate prin REST, fără MQTT) **nu intră** în acest plan. Excepțiile sunt planificatorul de misiuni (pasul 14) și contractul REST `/missions` + `/mission-runs` folosit de DroneApp (vezi `DroneApp/docs/dev-plan/api-changes.md`).
 
 > Starea pașilor și pasul curent: [STATUS.md](STATUS.md).
 

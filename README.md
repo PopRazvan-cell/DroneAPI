@@ -123,6 +123,11 @@ uv run --project ml python -m ml.data.cli convert-synthetic \
   --data-dir data/synthetic --out data/ml/synthetic --overwrite
 uv run --project ml python -m ml.data.cli visualize \
   --dataset data/ml/synthetic --out docs/ml/tile_examples.jpg --count 20 --seed 42
+
+# pasul 14 — planificator misiuni (JSON / KML / CSV Litchi) și simulare poze din plan
+uv run agridrone mission plan --parcel data/synthetic/water_s42/parcel.geojson \
+  --altitude 80 --format json --out data/work/mission.json
+uv run agridrone mock photos --plan data/work/mission.json --out data/work/photos_plan --max-photos 3
 ```
 
 Testele și lint-ul se pot rula și direct:

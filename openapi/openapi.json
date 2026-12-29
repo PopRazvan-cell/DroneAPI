@@ -283,6 +283,100 @@
         "title": "CropOut",
         "type": "object"
       },
+      "DroneAppMissionOut": {
+        "description": "Exact ``format_version=1`` mission contract consumed by DroneApp.",
+        "properties": {
+          "altitude_m": {
+            "title": "Altitude M",
+            "type": "number"
+          },
+          "battery_splits": {
+            "items": {
+              "$ref": "#/components/schemas/MissionBatterySplitOut"
+            },
+            "title": "Battery Splits",
+            "type": "array"
+          },
+          "capture_mode": {
+            "title": "Capture Mode",
+            "type": "string"
+          },
+          "estimates": {
+            "$ref": "#/components/schemas/MissionEstimatesOut"
+          },
+          "format_version": {
+            "title": "Format Version",
+            "type": "integer"
+          },
+          "geofence": {
+            "additionalProperties": true,
+            "title": "Geofence",
+            "type": "object"
+          },
+          "gimbal_pitch_deg": {
+            "title": "Gimbal Pitch Deg",
+            "type": "number"
+          },
+          "legs": {
+            "items": {
+              "$ref": "#/components/schemas/MissionLegOut"
+            },
+            "title": "Legs",
+            "type": "array"
+          },
+          "limits": {
+            "additionalProperties": true,
+            "title": "Limits",
+            "type": "object"
+          },
+          "mission_id": {
+            "title": "Mission Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "parcel_id": {
+            "title": "Parcel Id",
+            "type": "string"
+          },
+          "photo_points": {
+            "items": {
+              "$ref": "#/components/schemas/MissionPhotoPointOut"
+            },
+            "title": "Photo Points",
+            "type": "array"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "speed_ms": {
+            "title": "Speed Ms",
+            "type": "number"
+          }
+        },
+        "required": [
+          "format_version",
+          "mission_id",
+          "parcel_id",
+          "name",
+          "sha256",
+          "altitude_m",
+          "speed_ms",
+          "gimbal_pitch_deg",
+          "capture_mode",
+          "photo_points",
+          "legs",
+          "battery_splits",
+          "geofence",
+          "limits",
+          "estimates"
+        ],
+        "title": "DroneAppMissionOut",
+        "type": "object"
+      },
       "FarmCreate": {
         "properties": {
           "location": {
@@ -833,6 +927,914 @@
         "title": "MediaOut",
         "type": "object"
       },
+      "MissionBatterySplitOut": {
+        "properties": {
+          "battery": {
+            "title": "Battery",
+            "type": "integer"
+          },
+          "first_point": {
+            "title": "First Point",
+            "type": "integer"
+          },
+          "last_point": {
+            "title": "Last Point",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "battery",
+          "first_point",
+          "last_point"
+        ],
+        "title": "MissionBatterySplitOut",
+        "type": "object"
+      },
+      "MissionCreate": {
+        "description": "Create and save a mission from planner parameters.",
+        "properties": {
+          "altitude_m": {
+            "default": 80.0,
+            "exclusiveMinimum": 0.0,
+            "maximum": 120.0,
+            "title": "Altitude M",
+            "type": "number"
+          },
+          "buffer_m": {
+            "default": 5.0,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Buffer M",
+            "type": "number"
+          },
+          "capture_mode": {
+            "default": "hover",
+            "enum": [
+              "hover",
+              "fly_through"
+            ],
+            "title": "Capture Mode",
+            "type": "string"
+          },
+          "front_overlap": {
+            "default": 0.7,
+            "exclusiveMaximum": 1.0,
+            "minimum": 0.0,
+            "title": "Front Overlap",
+            "type": "number"
+          },
+          "gimbal_pitch_deg": {
+            "default": -90.0,
+            "maximum": 20.0,
+            "minimum": -90.0,
+            "title": "Gimbal Pitch Deg",
+            "type": "number"
+          },
+          "home_reserve_min": {
+            "default": 2.0,
+            "exclusiveMaximum": 18.0,
+            "minimum": 0.0,
+            "title": "Home Reserve Min",
+            "type": "number"
+          },
+          "line_angle_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Angle Deg"
+          },
+          "max_altitude_m": {
+            "default": 120.0,
+            "exclusiveMinimum": 0.0,
+            "maximum": 120.0,
+            "title": "Max Altitude M",
+            "type": "number"
+          },
+          "max_distance_m": {
+            "default": 500.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Max Distance M",
+            "type": "number"
+          },
+          "max_speed_ms": {
+            "default": 6.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Max Speed Ms",
+            "type": "number"
+          },
+          "min_battery_pct_to_continue": {
+            "default": 30.0,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Min Battery Pct To Continue",
+            "type": "number"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "parcel_id": {
+            "format": "uuid",
+            "title": "Parcel Id",
+            "type": "string"
+          },
+          "side_overlap": {
+            "default": 0.75,
+            "exclusiveMaximum": 1.0,
+            "minimum": 0.0,
+            "title": "Side Overlap",
+            "type": "number"
+          },
+          "turn_penalty_s": {
+            "default": 8.0,
+            "maximum": 120.0,
+            "minimum": 0.0,
+            "title": "Turn Penalty S",
+            "type": "number"
+          },
+          "usable_flight_min": {
+            "default": 18.0,
+            "exclusiveMinimum": 0.0,
+            "maximum": 60.0,
+            "title": "Usable Flight Min",
+            "type": "number"
+          }
+        },
+        "required": [
+          "parcel_id"
+        ],
+        "title": "MissionCreate",
+        "type": "object"
+      },
+      "MissionDetailOut": {
+        "properties": {
+          "altitude_m": {
+            "title": "Altitude M",
+            "type": "number"
+          },
+          "battery_splits": {
+            "items": {
+              "$ref": "#/components/schemas/MissionBatterySplitOut"
+            },
+            "title": "Battery Splits",
+            "type": "array"
+          },
+          "capture_mode": {
+            "title": "Capture Mode",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "estimates": {
+            "$ref": "#/components/schemas/MissionEstimatesOut"
+          },
+          "format_version": {
+            "title": "Format Version",
+            "type": "integer"
+          },
+          "geofence": {
+            "additionalProperties": true,
+            "title": "Geofence",
+            "type": "object"
+          },
+          "gimbal_pitch_deg": {
+            "title": "Gimbal Pitch Deg",
+            "type": "number"
+          },
+          "gsd_cm": {
+            "title": "Gsd Cm",
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "legs": {
+            "items": {
+              "$ref": "#/components/schemas/MissionLegOut"
+            },
+            "title": "Legs",
+            "type": "array"
+          },
+          "limits": {
+            "additionalProperties": true,
+            "title": "Limits",
+            "type": "object"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/MissionLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": true,
+            "title": "Params",
+            "type": "object"
+          },
+          "parcel_id": {
+            "format": "uuid",
+            "title": "Parcel Id",
+            "type": "string"
+          },
+          "path_length_m": {
+            "title": "Path Length M",
+            "type": "number"
+          },
+          "photo_points": {
+            "items": {
+              "$ref": "#/components/schemas/MissionPhotoPointOut"
+            },
+            "title": "Photo Points",
+            "type": "array"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "speed_ms": {
+            "title": "Speed Ms",
+            "type": "number"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "parcel_id",
+          "name",
+          "status",
+          "altitude_m",
+          "speed_ms",
+          "gimbal_pitch_deg",
+          "capture_mode",
+          "estimates",
+          "gsd_cm",
+          "sha256",
+          "created_at",
+          "updated_at",
+          "format_version",
+          "photo_points",
+          "legs",
+          "battery_splits",
+          "geofence",
+          "limits",
+          "lines",
+          "params",
+          "path_length_m"
+        ],
+        "title": "MissionDetailOut",
+        "type": "object"
+      },
+      "MissionEstimatesOut": {
+        "properties": {
+          "batteries": {
+            "title": "Batteries",
+            "type": "integer"
+          },
+          "duration_min": {
+            "title": "Duration Min",
+            "type": "number"
+          },
+          "photos": {
+            "title": "Photos",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "duration_min",
+          "photos",
+          "batteries"
+        ],
+        "title": "MissionEstimatesOut",
+        "type": "object"
+      },
+      "MissionLegOut": {
+        "properties": {
+          "end_point": {
+            "title": "End Point",
+            "type": "integer"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "start_point": {
+            "title": "Start Point",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "index",
+          "start_point",
+          "end_point"
+        ],
+        "title": "MissionLegOut",
+        "type": "object"
+      },
+      "MissionLineOut": {
+        "properties": {
+          "coordinates": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Coordinates",
+            "type": "array"
+          },
+          "leg_index": {
+            "title": "Leg Index",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "leg_index",
+          "coordinates"
+        ],
+        "title": "MissionLineOut",
+        "type": "object"
+      },
+      "MissionOut": {
+        "properties": {
+          "altitude_m": {
+            "title": "Altitude M",
+            "type": "number"
+          },
+          "capture_mode": {
+            "title": "Capture Mode",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "estimates": {
+            "$ref": "#/components/schemas/MissionEstimatesOut"
+          },
+          "gimbal_pitch_deg": {
+            "title": "Gimbal Pitch Deg",
+            "type": "number"
+          },
+          "gsd_cm": {
+            "title": "Gsd Cm",
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "parcel_id": {
+            "format": "uuid",
+            "title": "Parcel Id",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "speed_ms": {
+            "title": "Speed Ms",
+            "type": "number"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "parcel_id",
+          "name",
+          "status",
+          "altitude_m",
+          "speed_ms",
+          "gimbal_pitch_deg",
+          "capture_mode",
+          "estimates",
+          "gsd_cm",
+          "sha256",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "MissionOut",
+        "type": "object"
+      },
+      "MissionPhotoPointOut": {
+        "properties": {
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "leg": {
+            "title": "Leg",
+            "type": "integer"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          }
+        },
+        "required": [
+          "index",
+          "lon",
+          "lat",
+          "leg"
+        ],
+        "title": "MissionPhotoPointOut",
+        "type": "object"
+      },
+      "MissionPlanPreviewOut": {
+        "properties": {
+          "altitude_m": {
+            "title": "Altitude M",
+            "type": "number"
+          },
+          "battery_splits": {
+            "items": {
+              "$ref": "#/components/schemas/MissionBatterySplitOut"
+            },
+            "title": "Battery Splits",
+            "type": "array"
+          },
+          "capture_mode": {
+            "title": "Capture Mode",
+            "type": "string"
+          },
+          "estimates": {
+            "$ref": "#/components/schemas/MissionEstimatesOut"
+          },
+          "format_version": {
+            "title": "Format Version",
+            "type": "integer"
+          },
+          "geofence": {
+            "additionalProperties": true,
+            "title": "Geofence",
+            "type": "object"
+          },
+          "gimbal_pitch_deg": {
+            "title": "Gimbal Pitch Deg",
+            "type": "number"
+          },
+          "gsd_cm": {
+            "title": "Gsd Cm",
+            "type": "number"
+          },
+          "legs": {
+            "items": {
+              "$ref": "#/components/schemas/MissionLegOut"
+            },
+            "title": "Legs",
+            "type": "array"
+          },
+          "limits": {
+            "additionalProperties": true,
+            "title": "Limits",
+            "type": "object"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/MissionLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "parcel_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parcel Id"
+          },
+          "path_length_m": {
+            "title": "Path Length M",
+            "type": "number"
+          },
+          "photo_points": {
+            "items": {
+              "$ref": "#/components/schemas/MissionPhotoPointOut"
+            },
+            "title": "Photo Points",
+            "type": "array"
+          },
+          "speed_ms": {
+            "title": "Speed Ms",
+            "type": "number"
+          }
+        },
+        "required": [
+          "format_version",
+          "parcel_id",
+          "name",
+          "altitude_m",
+          "speed_ms",
+          "gimbal_pitch_deg",
+          "capture_mode",
+          "photo_points",
+          "legs",
+          "battery_splits",
+          "geofence",
+          "limits",
+          "estimates",
+          "lines",
+          "gsd_cm",
+          "path_length_m"
+        ],
+        "title": "MissionPlanPreviewOut",
+        "type": "object"
+      },
+      "MissionPlanRequest": {
+        "properties": {
+          "altitude_m": {
+            "default": 80.0,
+            "exclusiveMinimum": 0.0,
+            "maximum": 120.0,
+            "title": "Altitude M",
+            "type": "number"
+          },
+          "buffer_m": {
+            "default": 5.0,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Buffer M",
+            "type": "number"
+          },
+          "capture_mode": {
+            "default": "hover",
+            "enum": [
+              "hover",
+              "fly_through"
+            ],
+            "title": "Capture Mode",
+            "type": "string"
+          },
+          "front_overlap": {
+            "default": 0.7,
+            "exclusiveMaximum": 1.0,
+            "minimum": 0.0,
+            "title": "Front Overlap",
+            "type": "number"
+          },
+          "gimbal_pitch_deg": {
+            "default": -90.0,
+            "maximum": 20.0,
+            "minimum": -90.0,
+            "title": "Gimbal Pitch Deg",
+            "type": "number"
+          },
+          "home_reserve_min": {
+            "default": 2.0,
+            "exclusiveMaximum": 18.0,
+            "minimum": 0.0,
+            "title": "Home Reserve Min",
+            "type": "number"
+          },
+          "line_angle_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Angle Deg"
+          },
+          "max_altitude_m": {
+            "default": 120.0,
+            "exclusiveMinimum": 0.0,
+            "maximum": 120.0,
+            "title": "Max Altitude M",
+            "type": "number"
+          },
+          "max_distance_m": {
+            "default": 500.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Max Distance M",
+            "type": "number"
+          },
+          "max_speed_ms": {
+            "default": 6.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Max Speed Ms",
+            "type": "number"
+          },
+          "min_battery_pct_to_continue": {
+            "default": 30.0,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Min Battery Pct To Continue",
+            "type": "number"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "parcel_id": {
+            "format": "uuid",
+            "title": "Parcel Id",
+            "type": "string"
+          },
+          "side_overlap": {
+            "default": 0.75,
+            "exclusiveMaximum": 1.0,
+            "minimum": 0.0,
+            "title": "Side Overlap",
+            "type": "number"
+          },
+          "turn_penalty_s": {
+            "default": 8.0,
+            "maximum": 120.0,
+            "minimum": 0.0,
+            "title": "Turn Penalty S",
+            "type": "number"
+          },
+          "usable_flight_min": {
+            "default": 18.0,
+            "exclusiveMinimum": 0.0,
+            "maximum": 60.0,
+            "title": "Usable Flight Min",
+            "type": "number"
+          }
+        },
+        "required": [
+          "parcel_id"
+        ],
+        "title": "MissionPlanRequest",
+        "type": "object"
+      },
+      "MissionRunCreate": {
+        "properties": {
+          "pilot": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pilot"
+          }
+        },
+        "title": "MissionRunCreate",
+        "type": "object"
+      },
+      "MissionRunOut": {
+        "properties": {
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "events_count": {
+            "title": "Events Count",
+            "type": "integer"
+          },
+          "flight_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flight Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_point_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Point Index"
+          },
+          "mission_id": {
+            "format": "uuid",
+            "title": "Mission Id",
+            "type": "string"
+          },
+          "photos_taken": {
+            "title": "Photos Taken",
+            "type": "integer"
+          },
+          "pilot": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pilot"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "mission_id",
+          "flight_id",
+          "pilot",
+          "status",
+          "started_at",
+          "ended_at",
+          "last_point_index",
+          "photos_taken",
+          "events_count"
+        ],
+        "title": "MissionRunOut",
+        "type": "object"
+      },
+      "MissionRunStartedOut": {
+        "properties": {
+          "flight_id": {
+            "format": "uuid",
+            "title": "Flight Id",
+            "type": "string"
+          },
+          "mission_id": {
+            "format": "uuid",
+            "title": "Mission Id",
+            "type": "string"
+          },
+          "resume_from_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resume From Index"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "mission_id",
+          "flight_id"
+        ],
+        "title": "MissionRunStartedOut",
+        "type": "object"
+      },
+      "MissionRunUpdate": {
+        "properties": {
+          "last_point_index": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Point Index"
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "aborted",
+              "partial"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "MissionRunUpdate",
+        "type": "object"
+      },
+      "MissionUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "draft",
+                  "ready"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "title": "MissionUpdate",
+        "type": "object"
+      },
       "Page_FarmOut_": {
         "properties": {
           "items": {
@@ -894,6 +1896,48 @@
           "total"
         ],
         "title": "Page[MediaOut]",
+        "type": "object"
+      },
+      "Page_MissionOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MissionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "Page[MissionOut]",
+        "type": "object"
+      },
+      "Page_MissionRunOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MissionRunOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "Page[MissionRunOut]",
         "type": "object"
       },
       "Page_ParcelOut_": {
@@ -1087,6 +2131,99 @@
           }
         },
         "title": "ParcelUpdate",
+        "type": "object"
+      },
+      "RunEventIn": {
+        "additionalProperties": true,
+        "properties": {
+          "event_id": {
+            "format": "uuid",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "point_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Point Index"
+          },
+          "timestamp": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_id",
+          "type"
+        ],
+        "title": "RunEventIn",
+        "type": "object"
+      },
+      "RunEventsIn": {
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/RunEventIn"
+            },
+            "title": "Events",
+            "type": "array"
+          }
+        },
+        "required": [
+          "events"
+        ],
+        "title": "RunEventsIn",
+        "type": "object"
+      },
+      "RunEventsOut": {
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "integer"
+          },
+          "duplicates": {
+            "title": "Duplicates",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "accepted",
+          "duplicates",
+          "total"
+        ],
+        "title": "RunEventsOut",
         "type": "object"
       },
       "UploadSessionOut": {
@@ -2113,6 +3250,735 @@
         "summary": "List Classes",
         "tags": [
           "meta"
+        ]
+      }
+    },
+    "/api/v1/mission-runs/{run_id}": {
+      "get": {
+        "operationId": "get_mission_run_api_v1_mission_runs__run_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MissionRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
+        "summary": "Get Mission Run",
+        "tags": [
+          "missions"
+        ]
+      },
+      "patch": {
+        "description": "Finish a run as completed/aborted/partial and update mission status.",
+        "operationId": "patch_mission_run_api_v1_mission_runs__run_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MissionRunUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MissionRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
+        "summary": "Patch Mission Run",
+        "tags": [
+          "missions"
+        ]
+      }
+    },
+    "/api/v1/mission-runs/{run_id}/events": {
+      "post": {
+        "description": "Append a batch of DroneApp outbox events idempotently by ``event_id``.",
+        "operationId": "post_run_events_api_v1_mission_runs__run_id__events_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/RunEventsIn"
+                  },
+                  {
+                    "items": {
+                      "$ref": "#/components/schemas/RunEventIn"
+                    },
+                    "type": "array"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunEventsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
+        "summary": "Post Run Events",
+        "tags": [
+          "missions"
+        ]
+      }
+    },
+    "/api/v1/missions": {
+      "get": {
+        "operationId": "list_missions_api_v1_missions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "parcel_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Parcel Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_MissionOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
+        "summary": "List Missions",
+        "tags": [
+          "missions"
+        ]
+      },
+      "post": {
+        "description": "Plan and persist a mission in ``draft`` status.",
+        "operationId": "create_mission_api_v1_missions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MissionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MissionDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
+        "summary": "Create Mission",
+        "tags": [
+          "missions"
+        ]
+      }
+    },
+    "/api/v1/missions/plan": {
+      "post": {
+        "description": "Preview flight lines, photo points and estimates without saving.",
+        "operationId": "preview_mission_api_v1_missions_plan_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MissionPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MissionPlanPreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
+        "summary": "Preview Mission",
+        "tags": [
+          "missions"
+        ]
+      }
+    },
+    "/api/v1/missions/{mission_id}": {
+      "delete": {
+        "operationId": "delete_mission_api_v1_missions__mission_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Mission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
+        "summary": "Delete Mission",
+        "tags": [
+          "missions"
+        ]
+      },
+      "get": {
+        "description": "Return mission detail, or the exact DroneApp JSON with ``?format=json``.",
+        "operationId": "get_mission_api_v1_missions__mission_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Mission Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "json",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Format"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/DroneAppMissionOut"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MissionDetailOut"
+                    }
+                  ],
+                  "title": "Response Get Mission Api V1 Missions  Mission Id  Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
+        "summary": "Get Mission",
+        "tags": [
+          "missions"
+        ]
+      },
+      "patch": {
+        "description": "Rename a mission or mark it ready for DroneApp (draft -> ready).",
+        "operationId": "update_mission_api_v1_missions__mission_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Mission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MissionUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MissionDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
+        "summary": "Update Mission",
+        "tags": [
+          "missions"
+        ]
+      }
+    },
+    "/api/v1/missions/{mission_id}/export": {
+      "get": {
+        "description": "Download a mission as internal JSON, KML or Litchi CSV.",
+        "operationId": "export_mission_endpoint_api_v1_missions__mission_id__export_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Mission Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "kml",
+                "litchi_csv"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
+        "summary": "Export Mission Endpoint",
+        "tags": [
+          "missions"
+        ]
+      }
+    },
+    "/api/v1/missions/{mission_id}/runs": {
+      "get": {
+        "description": "List flight runs and progress for a mission (web detail view).",
+        "operationId": "list_mission_runs_api_v1_missions__mission_id__runs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Mission Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_MissionRunOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
+        "summary": "List Mission Runs",
+        "tags": [
+          "missions"
+        ]
+      },
+      "post": {
+        "description": "Start a DroneApp flight run and create/link its DroneAPI flight.",
+        "operationId": "start_mission_run_api_v1_missions__mission_id__runs_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Mission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/MissionRunCreate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MissionRunStartedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "DevToken": []
+          }
+        ],
+        "summary": "Start Mission Run",
+        "tags": [
+          "missions"
         ]
       }
     },

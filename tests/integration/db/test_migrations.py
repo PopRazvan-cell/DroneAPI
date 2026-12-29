@@ -22,6 +22,9 @@ EXPECTED_TABLES = {
     "detection",
     "parcel_stat",
     "weather_event",
+    "mission",
+    "mission_run",
+    "mission_run_event",
 }
 
 
