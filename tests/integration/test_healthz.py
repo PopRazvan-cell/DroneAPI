@@ -28,7 +28,7 @@ def test_healthz_ok(settings: Settings, monkeypatch: pytest.MonkeyPatch) -> None
     assert response.status_code == 200
     assert response.json() == {
         "status": "ok",
-        "version": "0.0.1",
+        "version": "0.3.0",
         "db": "ok",
         "redis": "ok",
         "storage": "ok",

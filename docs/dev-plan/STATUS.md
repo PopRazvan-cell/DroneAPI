@@ -1,7 +1,7 @@
 # Starea implementării
 
-**Ultima actualizare:** 2026-12-29
-**Pas curent:** **14 — Planificator de misiuni** (completat la cererea DroneApp; pasul 09 rămâne la Pas 1)
+**Ultima actualizare:** 2027-01-01
+**Pas curent:** **11 — API rezultate (stub-uri H4 funcționale)** (out-of-order pentru DroneWeb; pașii 10 și pipeline-ul real rămân neîncepuți, pasul 09 rămâne la Pas 1)
 
 Se bifează un pas numai după ce criteriile lui de acceptanță sunt îndeplinite. După fiecare pas:
 commit + push, apoi actualizarea acestui fișier.
@@ -18,7 +18,7 @@ commit + push, apoi actualizarea acestui fișier.
 | 08 | [CV B: goluri în cultură](08-cv-gaps-baseline.md) | ✅ Completat (benchmark sintetic) |
 | 09 | [ML: antrenare modele](09-ml-training.md) | 🔧 Pas 1: date + manifest + QA; antrenare în așteptare |
 | 10 | [Orchestrare pipeline](10-pipeline-orchestration.md) | ☐ |
-| 11 | [API rezultate](11-results-api.md) | ☐ |
+| 11 | [API rezultate](11-results-api.md) | 🔧 Stub-uri H4 funcționale (date demo deterministe; persistarea reală după pasul 10) |
 | 12 | Frontend (`agridrone-web`) | ➖ Alt repo |
 | 13 | [Media: galerie și video](13-media-video.md) | ☐ |
 | 14 | [Planificator de misiuni](14-mission-planner.md) | ✅ Completat (inclusiv extensia REST DroneApp) |
@@ -88,6 +88,20 @@ commit + push, apoi actualizarea acestui fișier.
   **non-comercial, fără redistribuire**; ODM Brighton Beach BSD-2-Clause dar fără etichete pixel.
   DroneDeploy și Agriculture-Vision nu au fost descărcate; Pașii 2–4 rămân în așteptare după
   confirmarea exemplelor.
+- **Pasul 11 / H4 (2027-01-01, out-of-order pentru DroneWeb):** stub-uri H4 funcționale în
+  `src/agridrone/api/v1/results.py` (+ `results_demo.py`, `results_tiles.py`, `results_export.py`,
+  `results_schemas.py`), versiune API `0.3.0`, 39 de căi OpenAPI:
+  `GET /farms/{id}/summary`, `GET /farms/{id}/weather`, `GET /parcels/{id}/timeline`,
+  `GET /parcels/{id}/stats`, `GET /parcels/{id}/compare`, `POST /parcels/{id}/risk-map`,
+  `GET /analyses/{id}/detections.geojson`, `GET /analyses/{id}/export?format=geojson|shp|kml|csv`,
+  `GET /orthomosaics/{id}/tilejson`, `GET /orthomosaics/{id}/tiles/{z}/{x}/{y}.png`,
+  `GET /risk-maps/{id}/tilejson`, `GET /risk-maps/{id}/tiles/{z}/{x}/{y}.png`,
+  `POST /reports` (PDF), plus stub-ul `GET /media/{id}/stream.m3u8` (501 până la pasul 13).
+  Până la pipeline-ul din pașii 10–11, rezultatele sunt derivate determinist din zborurile și
+  parcelele existente (3 profile: `reference_dry`, `post_rain` 24 h/72 h); rândurile reale din
+  `orthomosaic`/`analysis_run`/`detection`/`parcel_stat`/`weather_event` au prioritate când există.
+  Tile-urile sunt PNG-uri sintetice 256×256 semnate HMAC (fără `titiler` încă); exporturile și
+  raportul PDF sunt generate local, fără dependențe noi. Fără ML/pipeline și fără migrare nouă.
 - **Pasul 14 (2026-12-29, out-of-order pentru DroneApp):** planificator pur în
   `agridrone/mission/` (`camera`, `grid`, `estimate`, `export`, `types`), cu format misiune
   `format_version=1` + `sha256` canonic, export JSON/KML/Litchi CSV (46 coloane verificate) și

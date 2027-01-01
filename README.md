@@ -210,8 +210,20 @@ Seed-ul construiește organizația demo, ferma, cele 3 parcele și 3 zboruri ist
   `AGRIDRONE_DEV_TOKEN`, iar userul dev este creat de `agridrone db seed`.
 - Nu există încă login real; OIDC/user-parolă vine la pasul 16.
 - Endpoint-uri core: `/api/v1/farms`, `/api/v1/parcels`, `/api/v1/parcels/{id}/crops`,
-  `/api/v1/flights`, `/api/v1/parcels/import`.
-- `GET /api/v1/meta/classes` și `GET /api/v1/healthz` sunt publice.
+  `/api/v1/flights`, `/api/v1/parcels/import`, `/api/v1/missions`.
+- Rezultate H4 (stub-uri funcționale cu date demo deterministe până la pipeline-ul din pașii 10–11):
+  `GET /api/v1/farms/{id}/summary`, `GET /api/v1/farms/{id}/weather`,
+  `GET /api/v1/parcels/{id}/timeline`, `GET /api/v1/parcels/{id}/stats`,
+  `GET /api/v1/parcels/{id}/compare`, `POST /api/v1/parcels/{id}/risk-map`,
+  `GET /api/v1/analyses/{id}/detections.geojson`,
+  `GET /api/v1/analyses/{id}/export?format=geojson|shp|kml|csv`,
+  `GET /api/v1/orthomosaics/{id}/tilejson` + tile-uri semnate,
+  `GET /api/v1/risk-maps/{id}/tilejson` + tile-uri semnate, `POST /api/v1/reports` (PDF).
+  `GET /api/v1/media/{id}/stream.m3u8` este stub 501 până la pasul 13.
+  Rândurile reale din `orthomosaic`/`analysis_run`/`detection`/`parcel_stat`/`weather_event`
+  au prioritate când există; altfel rezultatele sunt derivate din zboruri (profiluri demo).
+- `GET /api/v1/meta/classes` și `GET /api/v1/healthz` sunt publice; tile-urile folosesc URL-uri
+  semnate HMAC (valabile 1 h) sau tokenul dev în Swagger.
 - Erorile sunt `application/problem+json` (RFC 9457).
 
 ```bash

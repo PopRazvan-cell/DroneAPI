@@ -27,6 +27,20 @@ EXPECTED_ROUTES = {
     "/api/v1/missions/{mission_id}/runs": {"get", "post"},
     "/api/v1/mission-runs/{run_id}": {"get", "patch"},
     "/api/v1/mission-runs/{run_id}/events": {"post"},
+    "/api/v1/farms/{farm_id}/summary": {"get"},
+    "/api/v1/farms/{farm_id}/weather": {"get"},
+    "/api/v1/parcels/{parcel_id}/timeline": {"get"},
+    "/api/v1/parcels/{parcel_id}/stats": {"get"},
+    "/api/v1/parcels/{parcel_id}/compare": {"get"},
+    "/api/v1/parcels/{parcel_id}/risk-map": {"post"},
+    "/api/v1/analyses/{analysis_id}/detections.geojson": {"get"},
+    "/api/v1/analyses/{analysis_id}/export": {"get"},
+    "/api/v1/orthomosaics/{orthomosaic_id}/tilejson": {"get"},
+    "/api/v1/orthomosaics/{orthomosaic_id}/tiles/{z}/{x}/{y}.png": {"get"},
+    "/api/v1/risk-maps/{risk_map_id}/tilejson": {"get"},
+    "/api/v1/risk-maps/{risk_map_id}/tiles/{z}/{x}/{y}.png": {"get"},
+    "/api/v1/reports": {"post"},
+    "/api/v1/media/{media_id}/stream.m3u8": {"get"},
 }
 
 
